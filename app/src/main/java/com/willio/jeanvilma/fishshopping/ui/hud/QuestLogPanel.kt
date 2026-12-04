@@ -1,23 +1,12 @@
 package com.willio.jeanvilma.fishshopping.ui.hud
 
-import android.content.Intent
-import android.net.Uri
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,103 +15,62 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.res.painterResource
-import com.willio.jeanvilma.fishshopping.R
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.willio.jeanvilma.fishshopping.core.i18n.UiStrings
-import com.willio.jeanvilma.fishshopping.ui.ComposeUiTags
-import com.willio.jeanvilma.fishshopping.core.store.LicensesNotice
-import com.willio.jeanvilma.fishshopping.core.store.StoreListing
-import com.willio.jeanvilma.fishshopping.core.sim.ContextCard
+import com.willio.jeanvilma.fishshopping.core.sim.BankView
+import com.willio.jeanvilma.fishshopping.core.sim.CosmeticIapOfferView
+import com.willio.jeanvilma.fishshopping.core.sim.CosmeticPresentation
 import com.willio.jeanvilma.fishshopping.core.sim.DailyGoalView
+import com.willio.jeanvilma.fishshopping.core.sim.DecorOfferView
 import com.willio.jeanvilma.fishshopping.core.sim.EndgameChallengeView
 import com.willio.jeanvilma.fishshopping.core.sim.EndgameTierView
-import com.willio.jeanvilma.fishshopping.core.sim.MachineStatus
-import com.willio.jeanvilma.fishshopping.core.sim.ActiveContractView
-import com.willio.jeanvilma.fishshopping.core.sim.BankView
-import com.willio.jeanvilma.fishshopping.core.sim.BaitOfferView
-import com.willio.jeanvilma.fishshopping.core.sim.ContractOfferView
-import com.willio.jeanvilma.fishshopping.core.sim.CosmeticIapOfferView
-import com.willio.jeanvilma.fishshopping.core.sim.DecorOfferView
-import com.willio.jeanvilma.fishshopping.core.sim.HarborMapEntryView
-import com.willio.jeanvilma.fishshopping.core.sim.OfflineReport
 import com.willio.jeanvilma.fishshopping.core.sim.PrestigeView
 import com.willio.jeanvilma.fishshopping.core.sim.QuestView
 import com.willio.jeanvilma.fishshopping.core.sim.SeasonalEventBannerView
-import com.willio.jeanvilma.fishshopping.core.sim.SimConstants
-import com.willio.jeanvilma.fishshopping.core.sim.SimView
-import com.willio.jeanvilma.fishshopping.core.sim.CosmeticPresentation
-import com.willio.jeanvilma.fishshopping.core.sim.TutorialFriction
-import com.willio.jeanvilma.fishshopping.core.sim.StaffHireView
-import com.willio.jeanvilma.fishshopping.core.sim.WorkerView
-import com.willio.jeanvilma.fishshopping.core.sim.StationView
 import com.willio.jeanvilma.fishshopping.core.sim.TrophySetView
-import com.willio.jeanvilma.fishshopping.core.sim.UpgradeView
-import com.willio.jeanvilma.fishshopping.core.sim.BusinessDashboardView
-import com.willio.jeanvilma.fishshopping.core.sim.SpeciesBookView
-import com.willio.jeanvilma.fishshopping.core.sim.WarehouseView
-import com.willio.jeanvilma.fishshopping.core.persistence.SyncSource
-import com.willio.jeanvilma.fishshopping.game.CameraRig
-import com.willio.jeanvilma.fishshopping.game.CloudConflictView
-import com.willio.jeanvilma.fishshopping.game.GameUiState
-import com.willio.jeanvilma.fishshopping.game.GameViewModel
-import com.willio.jeanvilma.fishshopping.game.LocalRecoveryView
-import com.willio.jeanvilma.fishshopping.game.SnapshotChoiceRow
-import com.willio.jeanvilma.fishshopping.persistence.GameSettings
-import com.willio.jeanvilma.fishshopping.persistence.JoystickSide
-import com.willio.jeanvilma.fishshopping.persistence.QualityPreset
-import com.willio.jeanvilma.fishshopping.render.HarborView
-import com.willio.jeanvilma.fishshopping.ui.ControlQa
-import kotlinx.coroutines.delay
+import com.willio.jeanvilma.fishshopping.ui.ComposeUiTags
+import com.willio.jeanvilma.fishshopping.ui.shell.FsAppBar
+import com.willio.jeanvilma.fishshopping.ui.shell.FsCoinIcon
+import com.willio.jeanvilma.fishshopping.ui.shell.FsIcons
+import com.willio.jeanvilma.fishshopping.ui.shell.FsSectionHead
+import com.willio.jeanvilma.fishshopping.ui.shell.FsShell
+import com.willio.jeanvilma.fishshopping.ui.shell.FsStrokeIcon
+import com.willio.jeanvilma.fishshopping.ui.theme.LocalHarborPalette
+import java.util.Calendar
+import kotlin.math.roundToInt
 
+/** Phase 7 — full Goals shell matching designs/mobile/png/07-goals.png. */
 @Composable
 internal fun QuestLogPanel(
     quests: List<QuestView>,
@@ -166,712 +114,856 @@ internal fun QuestLogPanel(
     endgameTiers: List<EndgameTierView>,
     endgameChallenges: List<EndgameChallengeView>,
     onClose: () -> Unit,
-    modifier: Modifier,
+    onMenu: () -> Unit = {},
+    onOpenMap: () -> Unit = {},
+    modifier: Modifier = Modifier,
 ) {
+    val p = LocalHarborPalette.current
+    val mainQuest = remember(quests) {
+        quests.firstOrNull { it.status == "active" }
+            ?: quests.firstOrNull { it.status != "completed" }
+            ?: quests.firstOrNull()
+    }
+    val claimable = remember(dailyGoals) { dailyGoals.filter { it.claimEnabled } }
+    val claimTotal = claimable.sumOf { it.rewardCoins }
+    val streakBonus = (dailyLoginStreak.coerceAtLeast(0) * 10L)
+    val resetMeta = UiStrings.t("goals.resetsIn", mapOf("time" to localMidnightResetLabel()))
+    var moreOpen by remember { mutableStateOf(false) }
+
     Surface(
-        modifier.managementSheet(maxHeight = 480.dp).a11yPane("nav.goals"),
-        shape = PanelShape,
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 8.dp,
+        modifier
+            .fillMaxSize()
+            .a11yPane("goals.title")
+            .then(rememberSheetClicks()),
+        color = p.canvas,
+        shadowElevation = 0.dp,
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    UiStrings.t("nav.goals"),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f).semantics { heading() },
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            FsAppBar(
+                title = UiStrings.t("goals.title"),
+                coins = coins,
+                onBack = onClose,
+                onMenu = onMenu,
+            )
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = FsShell.ScreenPadH)
+                    .padding(bottom = if (claimable.isNotEmpty()) 8.dp else 28.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                mainQuest?.let { quest ->
+                    MainQuestCard(quest = quest, onOpenMap = onOpenMap)
+                }
+
+                FsSectionHead(
+                    title = UiStrings.t("goals.daily"),
+                    meta = resetMeta,
                 )
-                TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(UiStrings.t("common.close"))
+
+                StreakCard(
+                    streak = dailyLoginStreak,
+                    bonus = streakBonus,
+                )
+
+                if (dailyGoals.isEmpty()) {
+                    Text(
+                        UiStrings.t("goals.syncClock"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = p.muted,
+                    )
+                } else {
+                    Surface(
+                        Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(FsShell.CardRadius),
+                        color = p.card,
+                        shadowElevation = 4.dp,
+                    ) {
+                        Column {
+                            dailyGoals.forEachIndexed { index, goal ->
+                                DailyGoalRow(
+                                    goal = goal,
+                                    onClaim = { onClaimDailyGoal(goal.objectiveId) },
+                                )
+                                if (index != dailyGoals.lastIndex) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 14.dp)
+                                            .height(1.dp)
+                                            .background(p.line),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                TextButton(
+                    onClick = { moreOpen = !moreOpen },
+                    modifier = Modifier.align(Alignment.Start),
+                ) {
+                    Text(
+                        if (moreOpen) UiStrings.t("common.close") else UiStrings.t("goals.more"),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+
+                if (moreOpen) {
+                    GoalsMoreSection(
+                        weeklyGoals = weeklyGoals,
+                        onClaimWeeklyGoal = onClaimWeeklyGoal,
+                        endgameUnlocked = endgameUnlocked,
+                        endgameLockedReason = endgameLockedReason,
+                        endgameMarkCount = endgameMarkCount,
+                        endgameCrestCount = endgameCrestCount,
+                        endgameTiers = endgameTiers,
+                        endgameChallenges = endgameChallenges,
+                        seasonalEvent = seasonalEvent,
+                        bank = bank,
+                        coins = coins,
+                        onTakeLoan = onTakeLoan,
+                        onRepayLoan = onRepayLoan,
+                        onSetCoinGoal = onSetCoinGoal,
+                        speciesDiscovered = speciesDiscovered,
+                        speciesTotal = speciesTotal,
+                        onOpenSpeciesBook = onOpenSpeciesBook,
+                        trophiesCount = trophiesCount,
+                        trophySets = trophySets,
+                        quests = quests,
+                        prestigeUnlocked = prestigeUnlocked,
+                        prestigeLockedReason = prestigeLockedReason,
+                        harborRating = harborRating,
+                        unlockedCosmetics = unlockedCosmetics,
+                        prestige = prestige,
+                        decorOffers = decorOffers,
+                        decorPatienceBonusTicks = decorPatienceBonusTicks,
+                        onPurchaseDecor = onPurchaseDecor,
+                        cosmeticIapOffers = cosmeticIapOffers,
+                        onPurchaseIapCosmetic = onPurchaseIapCosmetic,
+                        onRestorePurchases = onRestorePurchases,
+                        equippedCosmeticId = equippedCosmeticId,
+                        previewCosmeticId = previewCosmeticId,
+                        onEquipCosmetic = onEquipCosmetic,
+                        onUnequipCosmetic = onUnequipCosmetic,
+                        onPreviewCosmetic = onPreviewCosmetic,
+                        onClearPreview = onClearPreview,
+                    )
                 }
             }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                item {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(UiStrings.t("a11y.dailyGoalsSection"), fontWeight = FontWeight.SemiBold)
-                            Text(
-                                if (dailyLoginStreak > 0) {
-                                    "Login streak: $dailyLoginStreak day${if (dailyLoginStreak == 1) "" else "s"}"
-                                } else {
-                                    "Open each day to build a streak"
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                        Text(
-                            if (dailyLoginStreak > 0) "$dailyLoginStreak" else "—",
-                            style = Tabular,
-                        )
-                    }
-                }
-                if (dailyGoals.isEmpty()) {
-                    item {
-                        Text(UiStrings.t("goals.syncClock"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
-                        )
-                    }
-                } else {
-                    items(dailyGoals, key = { it.objectiveId }) { g ->
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(g.name, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                when {
-                                    g.claimed -> Text(UiStrings.t("common.claimed"), style = Tabular, color = MaterialTheme.colorScheme.primary)
-                                    g.claimEnabled -> Button(
-                                        onClick = { onClaimDailyGoal(g.objectiveId) },
-                                        modifier = Modifier.heightIn(min = 48.dp),
-                                    ) { Text(UiStrings.t("common.claim")) }
-                                    else -> Text(buildString { append((g.progress).toString()); append("/"); append((g.target).toString()) }, style = Tabular)
-                                }
-                            }
-                            Text(g.description, style = MaterialTheme.typography.bodySmall)
-                            Text(
-                                buildString {
-                                    append("Reward: ")
-                                    append(formatCoins(g.rewardCoins))
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.secondary,
-                            )
-                            if (!g.claimed) {
-                                LinearProgressIndicator(
-                                    progress = {
-                                        (g.progress.toFloat() / g.target.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
-                                    },
-                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-                item {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .testTag(ComposeUiTags.GOALS_WEEKLY)
-                            .semantics {
-                                contentDescription = UiStrings.t("a11y.weeklyGoalsSection")
-                                liveRegion = LiveRegionMode.Polite
+
+            if (claimable.isNotEmpty()) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = FsShell.ScreenPadH, vertical = 12.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .shadow(10.dp, RoundedCornerShape(999.dp))
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(p.reward)
+                            .clickable {
+                                claimable.forEach { onClaimDailyGoal(it.objectiveId) }
                             },
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(UiStrings.t("a11y.weeklyGoalsSection"), fontWeight = FontWeight.SemiBold)
-                            Text(
-                                UiStrings.t("goals.weeklyEmpty"),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
-                            )
-                            Text(
-                                UiStrings.t("a11y.weeklyGoalsLive"),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
-                            )
-                        }
-                        Text(
-                            if (weeklyGoals.isNotEmpty()) "${weeklyGoals.size}" else "—",
-                            style = Tabular,
-                        )
-                    }
-                }
-                if (weeklyGoals.isEmpty()) {
-                    item {
-                        Text(
-                            UiStrings.t("goals.weeklyEmpty"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
-                        )
-                    }
-                } else {
-                    items(weeklyGoals, key = { "weekly:${it.objectiveId}" }) { g ->
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(g.name, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                when {
-                                    g.claimed -> Text(UiStrings.t("common.claimed"), style = Tabular, color = MaterialTheme.colorScheme.primary)
-                                    g.claimEnabled -> Button(
-                                        onClick = { onClaimWeeklyGoal(g.objectiveId) },
-                                        modifier = Modifier.heightIn(min = 48.dp),
-                                    ) { Text(UiStrings.t("common.claim")) }
-                                    else -> Text(buildString { append((g.progress).toString()); append("/"); append((g.target).toString()) }, style = Tabular)
-                                }
-                            }
-                            Text(g.description, style = MaterialTheme.typography.bodySmall)
-                            Text(
-                                buildString {
-                                    append("Reward: ")
-                                    append(formatCoins(g.rewardCoins))
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.secondary,
-                            )
-                            if (!g.claimed) {
-                                LinearProgressIndicator(
-                                    progress = {
-                                        (g.progress.toFloat() / g.target.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
-                                    },
-                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-                item {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .testTag(ComposeUiTags.GOALS_ENDGAME)
-                            .semantics {
-                                contentDescription = UiStrings.t("a11y.endgameSection")
-                            },
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(UiStrings.t("a11y.endgameSection"), fontWeight = FontWeight.SemiBold)
-                            if (!endgameUnlocked) {
-                                Text(
-                                    endgameLockedReason ?: UiStrings.t("endgame.locked"),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            } else {
-                                Text(
-                                    buildString {
-                                        append(UiStrings.t("endgame.marks"))
-                                        append(' ')
-                                        append(endgameMarkCount)
-                                        append(" · ")
-                                        append(UiStrings.t("endgame.crests"))
-                                        append(' ')
-                                        append(endgameCrestCount)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.secondary,
-                                )
-                            }
-                        }
-                        Text(
-                            if (endgameUnlocked) "Open" else "Locked",
-                            style = Tabular,
-                            color = if (endgameUnlocked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                        )
-                    }
-                }
-                if (endgameUnlocked) {
-                    items(endgameTiers, key = { it.id }) { tier ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(tier.name, fontWeight = FontWeight.SemiBold)
-                                Text(tier.description, style = MaterialTheme.typography.bodySmall)
-                                Text(
-                                    buildString {
-                                        append("Prestige ")
-                                        append(tier.requiresPrestigeCount)
-                                        append(" · rivals ")
-                                        append(tier.requiresRivalBeats)
-                                        append(" · challenges ")
-                                        append(tier.requiresChallenges)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
-                                )
-                            }
-                            Text(tier.status, style = Tabular)
-                        }
-                    }
-                    items(endgameChallenges, key = { it.id }) { ch ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(ch.name, fontWeight = FontWeight.SemiBold)
-                                Text(ch.description, style = MaterialTheme.typography.bodySmall)
-                                Text(
-                                    buildString {
-                                        append("Reward: ")
-                                        append(formatCoins(ch.rewardCoins))
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.secondary,
-                                )
-                            }
-                            Text(
-                                if (ch.status == "completed") "Done" else "${ch.progress}/${ch.goalAtLeast}",
-                                style = Tabular,
-                            )
-                        }
-                    }
-                }
-                seasonalEvent?.let { event ->
-                    item {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(event.name, fontWeight = FontWeight.SemiBold)
-                                Text(event.description, style = MaterialTheme.typography.bodySmall)
-                                Text(
-                                    buildString {
-                                        append("${formatRushSeconds(event.ticksRemaining)}s left")
-                                        event.banner?.let { append(" · $it") }
-                                        append(" · Crowd ×${"%.2f".format(event.customerSpawnMultPermille / 1000.0)}")
-                                        append(" · Prices ×${"%.2f".format(event.priceMultPermille / 1000.0)}")
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.secondary,
-                                )
-                            }
-                            Text(UiStrings.t("quest.event"), style = Tabular, color = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                }
-                item {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .testTag(ComposeUiTags.NEST_LOANS)
-                            .semantics {
-                                contentDescription = UiStrings.t("a11y.bankSection")
-                            },
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(UiStrings.t("bank.title"), fontWeight = FontWeight.SemiBold)
-                            if (!bank.unlocked) {
-                                Text(
-                                    bank.lockedReason ?: "Locked",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            } else if (bank.loanOwed > 0L) {
-                                Text(
-                                    buildString {
-                                        append("Owed ${formatCoins(bank.loanOwed)}")
-                                        if (bank.loanOverdue) append(" · overdue (auto-collect)")
-                                        else append(" · due in ${formatRushSeconds(bank.loanDueTicksLeft)}s")
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                                Button(
-                                    onClick = onRepayLoan,
-                                    enabled = bank.canRepayLoan,
-                                    modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp),
-                                ) {
-                                    Text(buildString { append("Repay · up to "); append((formatCoins(minOf(coins, bank.loanOwed))).toString()) })
-                                }
-                            } else {
-                                val products = bank.loanProducts.ifEmpty {
-                                    listOf(
-                                        com.willio.jeanvilma.fishshopping.core.sim.BankLoanProductView(
-                                            id = "loan.legacy",
-                                            name = "Pier loan",
-                                            description = "",
-                                            principal = bank.loanPrincipal,
-                                            repayAmount = bank.repayAmount,
-                                            termTicks = bank.termTicks,
-                                            unlocked = bank.canTakeLoan,
-                                            lockedReason = null,
-                                            canTake = bank.canTakeLoan,
-                                        ),
-                                    )
-                                }
-                                products.forEach { product ->
-                                    val nestLoan =
-                                        product.id == "loan.nest_ember" || product.id == "loan.saffron_crest"
-                                    Text(
-                                        buildString {
-                                            append(product.name)
-                                            append(" · borrow ")
-                                            append(formatCoins(product.principal))
-                                            append(" · repay ")
-                                            append(formatCoins(product.repayAmount))
-                                            append(" in ")
-                                            append(formatRushSeconds(product.termTicks))
-                                            append("s")
-                                            if (nestLoan) {
-                                                append(" · ")
-                                                append(UiStrings.t("bank.nestLoanBadge"))
-                                            }
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        modifier = Modifier
-                                            .padding(top = 4.dp)
-                                            .then(
-                                                if (nestLoan) {
-                                                    Modifier.semantics {
-                                                        contentDescription = UiStrings.t("a11y.nestLoanSection")
-                                                    }
-                                                } else {
-                                                    Modifier
-                                                },
-                                            ),
-                                    )
-                                    product.lockedReason?.let { reason ->
-                                        Text(
-                                            reason,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.error,
-                                        )
-                                    }
-                                    Button(
-                                        onClick = { onTakeLoan(product.id) },
-                                        enabled = product.canTake,
-                                        modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp),
-                                    ) {
-                                        Text(buildString {
-                                            append("Take ")
-                                            append(product.name)
-                                            append(" · ")
-                                            append(formatCoins(product.principal))
-                                        })
-                                    }
-                                }
-                            }
-                        }
-                        Text(UiStrings.t("bank.section"), style = Tabular, color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-                item {
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(UiStrings.t("bank.coinGoal"), fontWeight = FontWeight.SemiBold)
-                                Text(
-                                    when {
-                                        bank.coinGoal <= 0L -> "Pick a savings target"
-                                        bank.coinGoalCelebrated -> "Reached ${formatCoins(bank.coinGoal)}"
-                                        else -> "${formatCoins(coins)} / ${formatCoins(bank.coinGoal)}"
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                            Text(UiStrings.t("quest.goal"), style = Tabular, color = MaterialTheme.colorScheme.primary)
-                        }
-                        if (bank.coinGoal > 0L && !bank.coinGoalCelebrated) {
-                            LinearProgressIndicator(
-                                progress = {
-                                    (coins.toFloat() / bank.coinGoal.coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f)
-                                },
-                                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                            )
-                        }
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(top = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            bank.goalPresets.forEach { amount ->
-                                val selected = bank.coinGoal == amount
-                                TextButton(
-                                    onClick = { onSetCoinGoal(amount) },
-                                    modifier = Modifier.heightIn(min = 40.dp),
-                                ) {
-                                    Text(
-                                        formatCoins(amount),
-                                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                    )
-                                }
-                            }
-                            if (bank.coinGoal > 0L) {
-                                TextButton(
-                                    onClick = { onSetCoinGoal(0L) },
-                                    modifier = Modifier.heightIn(min = 40.dp),
-                                ) { Text(UiStrings.t("common.clear")) }
-                            }
-                        }
-                    }
-                }
-                item {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(UiStrings.t("panels.codex"), fontWeight = FontWeight.SemiBold)
-                            Text(buildString { append((speciesDiscovered).toString()); append("/"); append((speciesTotal).toString()); append(" discovered") },
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                            Button(
-                                onClick = onOpenSpeciesBook,
-                                modifier = Modifier.heightIn(min = 48.dp).padding(top = 4.dp),
-                            ) { Text(UiStrings.t("codex.openJournal")) }
-                        }
-                        Text(buildString { append((speciesDiscovered).toString()); append("/"); append((speciesTotal).toString()) }, style = Tabular)
-                    }
-                }
-                item {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.semantics {
-                            contentDescription = UiStrings.t("a11y.trophySection")
-                        },
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(UiStrings.t("trophy.title"), fontWeight = FontWeight.SemiBold)
-                            Text(buildString { append((trophiesCount).toString()); append(" species mounted") }, style = MaterialTheme.typography.bodySmall)
-                        }
-                        Text(buildString { append((trophiesCount).toString()) }, style = Tabular)
-                    }
-                }
-                items(trophySets, key = { it.id }) { set ->
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(set.name, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            FsStrokeIcon(FsIcons.Gift, tint = p.rewardText, size = 22.dp)
                             Text(
-                                if (set.completed) "Done" else "${set.mounted}/${set.total}",
-                                style = Tabular,
-                                color = if (set.completed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                UiStrings.t(
+                                    "goals.claimAll",
+                                    mapOf(
+                                        "count" to claimable.size.toString(),
+                                        "coins" to claimTotal.toString(),
+                                    ),
+                                ),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = p.rewardText,
                             )
-                        }
-                        Text(set.description, style = MaterialTheme.typography.bodySmall)
-                        LinearProgressIndicator(
-                            progress = {
-                                (set.mounted.toFloat() / set.total.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
-                            },
-                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                        )
-                    }
-                }
-                items(quests, key = { it.id }) { q ->
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(q.name, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                            Text(
-                                when (q.status) {
-                                    "completed" -> "Done"
-                                    "locked" -> "Locked"
-                                    else -> "${q.progress}/${q.goalAtLeast}"
-                                },
-                                style = Tabular,
-                                color = when (q.status) {
-                                    "completed" -> MaterialTheme.colorScheme.primary
-                                    "locked" -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                    else -> MaterialTheme.colorScheme.onSurface
-                                },
-                            )
-                        }
-                        Text(q.description, style = MaterialTheme.typography.bodySmall)
-                        if (q.status == "active") {
-                            LinearProgressIndicator(
-                                progress = { (q.progress.toFloat() / q.goalAtLeast.toFloat()).coerceIn(0f, 1f) },
-                                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                            )
-                        }
-                        q.reason?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                        val rewardBits = buildList {
-                            if (q.rewardCoins > 0) add("${formatCoins(q.rewardCoins)} coins")
-                            addAll(q.rewardUnlockNames.map { "Unlock $it" })
-                        }
-                        if (rewardBits.isNotEmpty()) {
-                            Text(
-                                UiStrings.t("goals.reward", mapOf("bits" to rewardBits.joinToString(" · "))),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.secondary,
-                            )
-                        }
-                    }
-                }
-                item {
-                    Text(UiStrings.t("prestige.title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    if (!prestigeUnlocked) {
-                        Text(
-                            prestigeLockedReason ?: "Locked",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    } else {
-                        Text(
-                            buildString {
-                                append("Harbor rating ")
-                                append(UiStrings.t("hud.star").repeat(harborRating.coerceIn(0, 5)))
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.secondary,
-                        )
-                        if (unlockedCosmetics.isNotEmpty()) {
-                            Text(
-                                buildString {
-                                    append("Banners: ")
-                                    append(unlockedCosmetics.joinToString(" · "))
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                            )
-                        }
-                    }
-                }
-                item {
-                    Column(
-                        modifier = Modifier.semantics {
-                            contentDescription = UiStrings.t("a11y.decorSection")
-                        },
-                    ) {
-                        Text(UiStrings.t("decor.title"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(
-                            buildString {
-                                append("Placable cosmetics")
-                                if (decorPatienceBonusTicks > 0) append(" · +$decorPatienceBonusTicks customer patience")
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                        )
-                    }
-                }
-                items(decorOffers, key = { it.id }) { d ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(d.name, fontWeight = FontWeight.SemiBold)
-                            Text(d.description, style = MaterialTheme.typography.bodySmall)
-                            Text(buildString { append("+"); append((d.patienceBonusTicks).toString()); append(" patience · "); append((formatCoins(d.cost)).toString()); append(" coins") },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.secondary,
-                            )
-                            d.reason?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                        }
-                        if (d.status == "owned") {
-                            Text(UiStrings.t("common.owned"), style = Tabular, color = MaterialTheme.colorScheme.primary)
-                        } else {
-                            Button(
-                                onClick = { onPurchaseDecor(d.id) },
-                                enabled = d.canAfford,
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            ) { Text(UiStrings.t("common.buy")) }
-                        }
-                    }
-                }
-                item {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(UiStrings.t("cosmetics.title"), fontWeight = FontWeight.SemiBold)
-                            Text(UiStrings.t("cosmetics.iapHint"),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                            )
-                            Text(UiStrings.t("cosmetics.hint"),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                            )
-                            TextButton(
-                                onClick = onRestorePurchases,
-                                modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp),
-                            ) { Text(UiStrings.t("settings.restorePurchases")) }
-                        }
-                        Text(UiStrings.t("cosmetics.iap"), style = Tabular, color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-                items(cosmeticIapOffers, key = { it.id }) { c ->
-                    val owned = c.status == "owned"
-                    val equipped = equippedCosmeticId == c.grantsCosmetic
-                    val previewing = previewCosmeticId == c.grantsCosmetic
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(c.title, fontWeight = FontWeight.SemiBold)
-                                Text(c.description, style = MaterialTheme.typography.bodySmall)
-                                if (equipped) {
-                                    Text(UiStrings.t("common.equipped"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
-                                } else if (previewing) {
-                                    Text(UiStrings.t("common.preview"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
-                                }
-                            }
-                            Text(
-                                if (owned) "Owned" else "IAP",
-                                style = Tabular,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(
-                                onClick = {
-                                    if (previewing) onClearPreview() else onPreviewCosmetic(c.grantsCosmetic)
-                                },
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            ) { Text(if (previewing) "Clear preview" else "Preview") }
-                            if (owned) {
-                                Button(
-                                    onClick = {
-                                        if (equipped) onUnequipCosmetic() else onEquipCosmetic(c.grantsCosmetic)
-                                    },
-                                    modifier = Modifier.heightIn(min = 48.dp),
-                                ) { Text(if (equipped) "Unequip" else "Equip") }
-                            } else {
-                                Button(
-                                    onClick = { onPurchaseIapCosmetic(c.sku) },
-                                    modifier = Modifier.heightIn(min = 48.dp),
-                                ) { Text(UiStrings.t("common.buy")) }
-                            }
-                        }
-                    }
-                }
-                items(
-                    unlockedCosmetics.filter { id -> cosmeticIapOffers.none { it.grantsCosmetic == id } },
-                    key = { it },
-                ) { id ->
-                    val equipped = equippedCosmeticId == id
-                    val previewing = previewCosmeticId == id
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(CosmeticPresentation.titleFor(id), fontWeight = FontWeight.SemiBold)
-                                Text(UiStrings.t("cosmetics.unlockedBanner"),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                                )
-                                if (equipped) {
-                                    Text(UiStrings.t("common.equipped"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
-                                } else if (previewing) {
-                                    Text(UiStrings.t("common.preview"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
-                                }
-                            }
-                            Text(UiStrings.t("common.owned"), style = Tabular, color = MaterialTheme.colorScheme.primary)
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(
-                                onClick = {
-                                    if (previewing) onClearPreview() else onPreviewCosmetic(id)
-                                },
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            ) { Text(if (previewing) "Clear preview" else "Preview") }
-                            Button(
-                                onClick = {
-                                    if (equipped) onUnequipCosmetic() else onEquipCosmetic(id)
-                                },
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            ) { Text(if (equipped) "Unequip" else "Equip") }
-                        }
-                    }
-                }
-                if (prestigeUnlocked) {
-                    items(prestige, key = { it.id }) { p ->
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(p.name, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                                Text(
-                                    when (p.status) {
-                                        "completed" -> "Done"
-                                        "locked" -> "Locked"
-                                        else -> "${p.progress}/${p.goalAtLeast}"
-                                    },
-                                    style = Tabular,
-                                    color = when (p.status) {
-                                        "completed" -> MaterialTheme.colorScheme.primary
-                                        "locked" -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                        else -> MaterialTheme.colorScheme.onSurface
-                                    },
-                                )
-                            }
-                            Text(p.description, style = MaterialTheme.typography.bodySmall)
-                            if (p.status == "active") {
-                                LinearProgressIndicator(
-                                    progress = { (p.progress.toFloat() / p.goalAtLeast.toFloat()).coerceIn(0f, 1f) },
-                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                                )
-                            }
-                            p.reason?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                            val rewardBits = prestigeRewardBits(p)
-                            if (rewardBits.isNotEmpty()) {
-                                Text(
-                                    UiStrings.t("goals.reward", mapOf("bits" to rewardBits.joinToString(" · "))),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.secondary,
-                                )
-                            }
                         }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun MainQuestCard(
+    quest: QuestView,
+    onOpenMap: () -> Unit,
+) {
+    val p = LocalHarborPalette.current
+    val target = quest.goalAtLeast.coerceAtLeast(1L)
+    val pct = ((quest.progress.toDouble() / target.toDouble()) * 100.0).roundToInt().coerceIn(0, 100)
+    val fill = (quest.progress.toFloat() / target.toFloat()).coerceIn(0f, 1f)
+    val mapUnlock = quest.rewardUnlockNames.firstOrNull {
+        it.contains("cove", ignoreCase = true) ||
+            it.contains("harbor", ignoreCase = true) ||
+            it.contains("map", ignoreCase = true) ||
+            it.contains("route", ignoreCase = true)
+    }
+    val otherUnlock = quest.rewardUnlockNames.firstOrNull { it != mapUnlock }
+
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .shadow(12.dp, RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(28.dp))
+            .background(
+                Brush.verticalGradient(
+                    listOf(p.action, p.actionPress),
+                ),
+            )
+            .padding(20.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                UiStrings.t("goals.mainQuest").uppercase(),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.1.sp,
+                ),
+                color = Color.White.copy(alpha = 0.82f),
+            )
+            Text(
+                quest.name,
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                color = Color.White,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                quest.description,
+                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
+                color = Color.White.copy(alpha = 0.9f),
+            )
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(Color.White.copy(alpha = 0.22f)),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(fill)
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(p.reward),
+                )
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    UiStrings.t(
+                        "goals.progressCoins",
+                        mapOf(
+                            "progress" to quest.progress.toString(),
+                            "target" to target.toString(),
+                        ),
+                    ),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                    color = Color.White.copy(alpha = 0.9f),
+                )
+                Text(
+                    UiStrings.t("goals.percent", mapOf("pct" to pct.toString())),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = Color.White,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (quest.rewardCoins > 0) {
+                    RewardChip {
+                        FsCoinIcon(mod = Modifier.size(14.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(quest.rewardCoins.toString(), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                }
+                mapUnlock?.let { name ->
+                    RewardChip {
+                        FsStrokeIcon(FsIcons.Map, tint = Color.White, size = 14.dp)
+                        Spacer(Modifier.width(4.dp))
+                        Text(name, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                    }
+                }
+                otherUnlock?.let { name ->
+                    RewardChip {
+                        FsStrokeIcon(FsIcons.Up, tint = Color.White, size = 14.dp)
+                        Spacer(Modifier.width(4.dp))
+                        Text(name, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                    }
+                }
+            }
+            Box(
+                Modifier
+                    .padding(top = 6.dp)
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(Color.White)
+                    .clickable(onClick = onOpenMap),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FsStrokeIcon(FsIcons.Map, tint = p.actionPress, size = 18.dp)
+                    Text(
+                        UiStrings.t("goals.seeOnMap"),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = p.actionPress,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RewardChip(content: @Composable () -> Unit) {
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(Color.Black.copy(alpha = 0.18f))
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = { content() },
+    )
+}
+
+@Composable
+private fun StreakCard(streak: Int, bonus: Long) {
+    val p = LocalHarborPalette.current
+    val days = streak.coerceIn(0, 7)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .shadow(4.dp, RoundedCornerShape(FsShell.CardRadius))
+            .clip(RoundedCornerShape(FsShell.CardRadius))
+            .background(p.card)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(p.rewardSoft),
+            contentAlignment = Alignment.Center,
+        ) {
+            FsStrokeIcon(FsIcons.Flame, tint = Color(0xFFD4552A), size = 24.dp)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                if (streak > 0) {
+                    UiStrings.t("goals.streakTitle", mapOf("days" to streak.toString()))
+                } else {
+                    UiStrings.t("a11y.dailyGoalsSection")
+                },
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = p.ink,
+            )
+            Text(
+                if (streak > 0) {
+                    UiStrings.t("goals.streakBonus", mapOf("bonus" to bonus.toString()))
+                } else {
+                    UiStrings.t("goals.syncClock")
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = p.muted,
+                modifier = Modifier.padding(top = 3.dp),
+            )
+            Row(
+                Modifier.padding(top = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                repeat(7) { i ->
+                    Box(
+                        Modifier
+                            .width(18.dp)
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(if (i < days) p.reward else p.line2),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DailyGoalRow(
+    goal: DailyGoalView,
+    onClaim: () -> Unit,
+) {
+    val p = LocalHarborPalette.current
+    val fill = (goal.progress.toFloat() / goal.target.coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f)
+    val icon = dailyGoalIcon(goal)
+    val thumb = dailyGoalThumb(goal)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(thumb.first),
+            contentAlignment = Alignment.Center,
+        ) {
+            FsStrokeIcon(icon, tint = thumb.second, size = 22.dp)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                goal.name,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = p.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                goal.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = p.muted,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+            Row(
+                Modifier.padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(7.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(p.line2),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(fill)
+                            .height(7.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(p.reward),
+                    )
+                }
+                Text(
+                    UiStrings.t(
+                        "goals.progress",
+                        mapOf(
+                            "progress" to goal.progress.toString(),
+                            "target" to goal.target.toString(),
+                        ),
+                    ),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                    color = p.ink2,
+                )
+            }
+        }
+        when {
+            goal.claimed -> {
+                Text(
+                    UiStrings.t("common.claimed"),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = p.action,
+                )
+            }
+            goal.claimEnabled -> {
+                Box(
+                    Modifier
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(p.reward)
+                        .clickable(onClick = onClaim)
+                        .padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        UiStrings.t("goals.claimPlus", mapOf("amount" to goal.rewardCoins.toString())),
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = p.rewardText,
+                    )
+                }
+            }
+            else -> {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    FsCoinIcon(mod = Modifier.size(14.dp))
+                    Text(
+                        goal.rewardCoins.toString(),
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = p.ink,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun dailyGoalIcon(goal: DailyGoalView): FsIcons {
+    val hay = "${goal.objectiveId} ${goal.name} ${goal.description}".lowercase()
+    return when {
+        "fish" in hay || "catch" in hay || "haul" in hay -> FsIcons.Fish
+        "stock" in hay || "counter" in hay || "store" in hay || "pad" in hay -> FsIcons.Store
+        "sale" in hay || "customer" in hay || "rush" in hay -> FsIcons.Users
+        "job" in hay || "contract" in hay || "deliver" in hay -> FsIcons.Jobs
+        else -> FsIcons.Target
+    }
+}
+
+@Composable
+private fun dailyGoalThumb(goal: DailyGoalView): Pair<Color, Color> {
+    val p = LocalHarborPalette.current
+    val hay = "${goal.objectiveId} ${goal.name}".lowercase()
+    return when {
+        "fish" in hay || "haul" in hay || "catch" in hay -> p.seaSoft to p.water
+        "stock" in hay || "pad" in hay || "store" in hay -> p.tealSoft to p.action
+        "rush" in hay || "sale" in hay || "customer" in hay -> p.coralSoft to p.coral
+        "job" in hay || "contract" in hay -> p.rewardSoft to p.rewardText
+        else -> p.leafSoft to p.leafInk
+    }
+}
+
+@Composable
+private fun GoalsMoreSection(
+    weeklyGoals: List<DailyGoalView>,
+    onClaimWeeklyGoal: (String) -> Unit,
+    endgameUnlocked: Boolean,
+    endgameLockedReason: String?,
+    endgameMarkCount: Int,
+    endgameCrestCount: Int,
+    endgameTiers: List<EndgameTierView>,
+    endgameChallenges: List<EndgameChallengeView>,
+    seasonalEvent: SeasonalEventBannerView?,
+    bank: BankView,
+    coins: Long,
+    onTakeLoan: (String?) -> Unit,
+    onRepayLoan: () -> Unit,
+    onSetCoinGoal: (Long) -> Unit,
+    speciesDiscovered: Int,
+    speciesTotal: Int,
+    onOpenSpeciesBook: () -> Unit,
+    trophiesCount: Int,
+    trophySets: List<TrophySetView>,
+    quests: List<QuestView>,
+    prestigeUnlocked: Boolean,
+    prestigeLockedReason: String?,
+    harborRating: Int,
+    unlockedCosmetics: List<String>,
+    prestige: List<PrestigeView>,
+    decorOffers: List<DecorOfferView>,
+    decorPatienceBonusTicks: Int,
+    onPurchaseDecor: (String) -> Unit,
+    cosmeticIapOffers: List<CosmeticIapOfferView>,
+    onPurchaseIapCosmetic: (String) -> Unit,
+    onRestorePurchases: () -> Unit,
+    equippedCosmeticId: String?,
+    previewCosmeticId: String?,
+    onEquipCosmetic: (String) -> Unit,
+    onUnequipCosmetic: () -> Unit,
+    onPreviewCosmetic: (String) -> Unit,
+    onClearPreview: () -> Unit,
+) {
+    val p = LocalHarborPalette.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .testTag(ComposeUiTags.GOALS_WEEKLY)
+                .semantics {
+                    contentDescription = UiStrings.t("a11y.weeklyGoalsSection")
+                    liveRegion = LiveRegionMode.Polite
+                },
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(UiStrings.t("a11y.weeklyGoalsSection"), fontWeight = FontWeight.SemiBold, color = p.ink)
+                Text(UiStrings.t("goals.weeklyEmpty"), style = MaterialTheme.typography.bodySmall, color = p.muted)
+            }
+            Text(if (weeklyGoals.isNotEmpty()) "${weeklyGoals.size}" else "—", style = Tabular, color = p.ink2)
+        }
+        weeklyGoals.forEach { g ->
+            CompactGoalLine(g, onClaim = { onClaimWeeklyGoal(g.objectiveId) })
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .testTag(ComposeUiTags.GOALS_ENDGAME)
+                .semantics { contentDescription = UiStrings.t("a11y.endgameSection") },
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(UiStrings.t("a11y.endgameSection"), fontWeight = FontWeight.SemiBold, color = p.ink)
+                if (!endgameUnlocked) {
+                    Text(endgameLockedReason ?: UiStrings.t("endgame.locked"), style = MaterialTheme.typography.bodySmall, color = p.danger)
+                } else {
+                    Text(
+                        "${UiStrings.t("endgame.marks")} $endgameMarkCount · ${UiStrings.t("endgame.crests")} $endgameCrestCount",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = p.muted,
+                    )
+                }
+            }
+            Text(if (endgameUnlocked) "Open" else "Locked", style = Tabular, color = if (endgameUnlocked) p.action else p.muted)
+        }
+        if (endgameUnlocked) {
+            endgameTiers.forEach { tier ->
+                Text("${tier.name} · ${tier.status}", fontWeight = FontWeight.SemiBold, color = p.ink)
+                Text(tier.description, style = MaterialTheme.typography.bodySmall, color = p.muted)
+            }
+            endgameChallenges.forEach { ch ->
+                Text(
+                    "${ch.name} · ${if (ch.status == "completed") "Done" else "${ch.progress}/${ch.goalAtLeast}"}",
+                    fontWeight = FontWeight.SemiBold,
+                    color = p.ink,
+                )
+            }
+        }
+
+        seasonalEvent?.let { event ->
+            Text(event.name, fontWeight = FontWeight.SemiBold, color = p.ink)
+            Text(event.description, style = MaterialTheme.typography.bodySmall, color = p.muted)
+            Text(
+                "${formatRushSeconds(event.ticksRemaining)}s left",
+                style = MaterialTheme.typography.bodySmall,
+                color = p.action,
+            )
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .testTag(ComposeUiTags.NEST_LOANS)
+                .semantics { contentDescription = UiStrings.t("a11y.bankSection") },
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(UiStrings.t("bank.title"), fontWeight = FontWeight.SemiBold, color = p.ink)
+                if (!bank.unlocked) {
+                    Text(bank.lockedReason ?: "Locked", style = MaterialTheme.typography.bodySmall, color = p.danger)
+                } else if (bank.loanOwed > 0L) {
+                    Text(
+                        buildString {
+                            append("Owed ${formatCoins(bank.loanOwed)}")
+                            if (bank.loanOverdue) append(" · overdue")
+                            else append(" · due in ${formatRushSeconds(bank.loanDueTicksLeft)}s")
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = p.muted,
+                    )
+                    Button(
+                        onClick = onRepayLoan,
+                        enabled = bank.canRepayLoan,
+                        modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp),
+                    ) { Text("Repay · up to ${formatCoins(minOf(coins, bank.loanOwed))}") }
+                } else {
+                    bank.loanProducts.forEach { product ->
+                        Text(
+                            "${product.name} · borrow ${formatCoins(product.principal)} · repay ${formatCoins(product.repayAmount)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = p.muted,
+                        )
+                        Button(
+                            onClick = { onTakeLoan(product.id) },
+                            enabled = product.canTake,
+                            modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp),
+                        ) { Text("Take ${product.name}") }
+                    }
+                }
+            }
+            Text(UiStrings.t("bank.section"), style = Tabular, color = p.action)
+        }
+
+        Column {
+            Text(UiStrings.t("bank.coinGoal"), fontWeight = FontWeight.SemiBold, color = p.ink)
+            Text(
+                when {
+                    bank.coinGoal <= 0L -> "Pick a savings target"
+                    bank.coinGoalCelebrated -> "Reached ${formatCoins(bank.coinGoal)}"
+                    else -> "${formatCoins(coins)} / ${formatCoins(bank.coinGoal)}"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = p.muted,
+            )
+            if (bank.coinGoal > 0L && !bank.coinGoalCelebrated) {
+                LinearProgressIndicator(
+                    progress = { (coins.toFloat() / bank.coinGoal.coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
+                bank.goalPresets.forEach { amount ->
+                    TextButton(onClick = { onSetCoinGoal(amount) }, modifier = Modifier.heightIn(min = 40.dp)) {
+                        Text(formatCoins(amount), fontWeight = if (bank.coinGoal == amount) FontWeight.SemiBold else FontWeight.Normal)
+                    }
+                }
+                if (bank.coinGoal > 0L) {
+                    TextButton(onClick = { onSetCoinGoal(0L) }, modifier = Modifier.heightIn(min = 40.dp)) {
+                        Text(UiStrings.t("common.clear"))
+                    }
+                }
+            }
+        }
+
+        Text(UiStrings.t("panels.codex"), fontWeight = FontWeight.SemiBold, color = p.ink)
+        Text("$speciesDiscovered/$speciesTotal discovered", style = MaterialTheme.typography.bodySmall, color = p.muted)
+        Button(onClick = onOpenSpeciesBook, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(UiStrings.t("codex.openJournal"))
+        }
+
+        Text(UiStrings.t("trophy.title"), fontWeight = FontWeight.SemiBold, color = p.ink)
+        Text("$trophiesCount species mounted", style = MaterialTheme.typography.bodySmall, color = p.muted)
+        trophySets.forEach { set ->
+            Text("${set.name} · ${if (set.completed) "Done" else "${set.mounted}/${set.total}"}", color = p.ink)
+        }
+
+        quests.forEach { q ->
+            Text(
+                "${q.name} · ${when (q.status) {
+                    "completed" -> "Done"
+                    "locked" -> "Locked"
+                    else -> "${q.progress}/${q.goalAtLeast}"
+                }}",
+                fontWeight = FontWeight.SemiBold,
+                color = p.ink,
+            )
+            Text(q.description, style = MaterialTheme.typography.bodySmall, color = p.muted)
+        }
+
+        Text(UiStrings.t("prestige.title"), fontWeight = FontWeight.Bold, color = p.ink)
+        if (!prestigeUnlocked) {
+            Text(prestigeLockedReason ?: "Locked", style = MaterialTheme.typography.bodySmall, color = p.danger)
+        } else {
+            Text(
+                "Harbor rating ${UiStrings.t("hud.star").repeat(harborRating.coerceIn(0, 5))}",
+                style = MaterialTheme.typography.bodySmall,
+                color = p.muted,
+            )
+            if (unlockedCosmetics.isNotEmpty()) {
+                Text("Banners: ${unlockedCosmetics.joinToString(" · ")}", style = MaterialTheme.typography.bodySmall, color = p.muted)
+            }
+            prestige.forEach { pr ->
+                Text("${pr.name} · ${pr.status}", fontWeight = FontWeight.SemiBold, color = p.ink)
+                val bits = prestigeRewardBits(pr)
+                if (bits.isNotEmpty()) {
+                    Text(UiStrings.t("goals.reward", mapOf("bits" to bits.joinToString(" · "))), style = MaterialTheme.typography.bodySmall, color = p.muted)
+                }
+            }
+        }
+
+        Text(UiStrings.t("decor.title"), fontWeight = FontWeight.Bold, color = p.ink)
+        Text(
+            buildString {
+                append("Placable cosmetics")
+                if (decorPatienceBonusTicks > 0) append(" · +$decorPatienceBonusTicks customer patience")
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = p.muted,
+        )
+        decorOffers.forEach { d ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(d.name, fontWeight = FontWeight.SemiBold, color = p.ink)
+                    Text(d.description, style = MaterialTheme.typography.bodySmall, color = p.muted)
+                }
+                if (d.status == "owned") {
+                    Text(UiStrings.t("common.owned"), style = Tabular, color = p.action)
+                } else {
+                    Button(onClick = { onPurchaseDecor(d.id) }, enabled = d.canAfford, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(UiStrings.t("common.buy"))
+                    }
+                }
+            }
+        }
+
+        Text(UiStrings.t("cosmetics.title"), fontWeight = FontWeight.SemiBold, color = p.ink)
+        TextButton(onClick = onRestorePurchases, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(UiStrings.t("settings.restorePurchases"))
+        }
+        cosmeticIapOffers.forEach { c ->
+            val owned = c.status == "owned"
+            val equipped = equippedCosmeticId == c.grantsCosmetic
+            val previewing = previewCosmeticId == c.grantsCosmetic
+            Text(c.title, fontWeight = FontWeight.SemiBold, color = p.ink)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { if (previewing) onClearPreview() else onPreviewCosmetic(c.grantsCosmetic) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(if (previewing) "Clear preview" else "Preview") }
+                if (owned) {
+                    Button(
+                        onClick = { if (equipped) onUnequipCosmetic() else onEquipCosmetic(c.grantsCosmetic) },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text(if (equipped) "Unequip" else "Equip") }
+                } else {
+                    Button(onClick = { onPurchaseIapCosmetic(c.sku) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(UiStrings.t("common.buy"))
+                    }
+                }
+            }
+        }
+        unlockedCosmetics.filter { id -> cosmeticIapOffers.none { it.grantsCosmetic == id } }.forEach { id ->
+            val equipped = equippedCosmeticId == id
+            val previewing = previewCosmeticId == id
+            Text(CosmeticPresentation.titleFor(id), fontWeight = FontWeight.SemiBold, color = p.ink)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { if (previewing) onClearPreview() else onPreviewCosmetic(id) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(if (previewing) "Clear preview" else "Preview") }
+                Button(
+                    onClick = { if (equipped) onUnequipCosmetic() else onEquipCosmetic(id) },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text(if (equipped) "Unequip" else "Equip") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactGoalLine(goal: DailyGoalView, onClaim: () -> Unit) {
+    val p = LocalHarborPalette.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(goal.name, fontWeight = FontWeight.SemiBold, color = p.ink)
+            Text(goal.description, style = MaterialTheme.typography.bodySmall, color = p.muted)
+        }
+        when {
+            goal.claimed -> Text(UiStrings.t("common.claimed"), style = Tabular, color = p.action)
+            goal.claimEnabled -> Button(onClick = onClaim, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(UiStrings.t("common.claim"))
+            }
+            else -> Text("${goal.progress}/${goal.target}", style = Tabular, color = p.ink2)
+        }
+    }
+}
+
+internal fun localMidnightResetLabel(): String {
+    val now = Calendar.getInstance()
+    val midnight = (now.clone() as Calendar).apply {
+        add(Calendar.DAY_OF_YEAR, 1)
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+    val ms = (midnight.timeInMillis - now.timeInMillis).coerceAtLeast(0L)
+    val hours = ms / 3_600_000L
+    val minutes = (ms % 3_600_000L) / 60_000L
+    return "${hours}h ${minutes}m"
 }

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fish Shopping · Goals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+.quest{background:linear-gradient(150deg,#008F95,#0A6F86);color:#fff;padding:18px;border-radius:var(--r-lg);box-shadow:0 10px 26px rgba(0,110,120,.28);position:relative;overflow:hidden}
+.quest .kicker{color:#9FE6E8}
+.quest h3{font:800 22px/1.15 var(--display);margin-top:8px}
+.quest p{margin-top:6px;font:400 14px/1.45 var(--text);color:#D6F1F2;max-width:250px}
+.quest .bar{background:rgba(255,255,255,.22);margin-top:16px;height:10px}
+.quest .bar i{background:#F2C66C}
+.quest .pr{display:flex;justify-content:space-between;margin-top:8px;font:600 13px/1 var(--text);color:#D6F1F2}
+.quest .rw{margin-top:14px;display:flex;gap:6px;flex-wrap:wrap}
+.quest .rw span{background:rgba(255,255,255,.16);color:#fff;height:28px;padding:0 10px;border-radius:99px;display:inline-flex;gap:6px;align-items:center;font:600 12.5px/1 var(--text)}
+.quest .wave{position:absolute;right:-20px;top:-10px;width:150px;opacity:.16}
+.streak{display:flex;align-items:center;gap:14px}
+.streak .fl{width:46px;height:46px;border-radius:14px;background:var(--coral-soft);color:var(--coral);display:grid;place-items:center}
+.days{display:flex;gap:5px;margin-top:9px}
+.days i{width:24px;height:6px;border-radius:99px;background:var(--line-2)}
+.days i.on{background:var(--coral)}
+.g .bar{margin-top:8px}
+.g .cnt{font:600 12px/1 var(--text);color:var(--muted);margin-left:8px;white-space:nowrap}
+.g .pl{display:flex;align-items:center}
+.g .pl .bar{flex:1}
+.done .t{color:var(--ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h11"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8h13l-1.2 12.2a1 1 0 0 1-1 .8H7.7a1 1 0 0 1-1-.8L5.5 8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16.5v-9M8.3 11.2L12 7.5l3.7 3.7"/></symbol><symbol id="i-jobs" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 3.5h6v3H9zM8.8 12h6.4M8.8 16h4"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2c2.1.8 3.5 3 3.5 5.8"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 19v-7M11 19V6M17 19v-10M3 21h18"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5v-15z"/><path d="M5 20.5A2.5 2.5 0 0 0 7.5 23H19v-5M9 7.5h6"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5v-9z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.3-1.2 1-1.2 1.7v.6M12 17.2v.1"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13H3a9 9 0 0 0 18 0h-2M8.5 10h7"/></symbol><symbol id="i-fish" viewBox="0 0 24 24"><path d="M3 8.5l3 3.5-3 3.5"/><path d="M6 12c2-3.4 5-5 8-5 3.4 0 6 2.4 7 5-1 2.6-3.6 5-7 5-3 0-6-1.6-8-5z"/><circle cx="16.6" cy="11.2" r=".9" fill="currentColor"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c.8 3.2 5 5 5 10a5 5 0 0 1-10 0c0-2.2 1.1-3.7 2.2-4.7.1 2 1 3.2 2.1 3.2-.3-3.1-.6-5.3.7-8.5z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19L12 3.5z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5"/><path d="M12 8C10.5 4.5 6.5 4 6.5 6.5 6.5 8 9 8 12 8zm0 0c1.5-3.5 5.5-4 5.5-1.5C17.5 8 15 8 12 8z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7V5z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.2a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.5"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M3.5 9.5L5.5 4h13l2 5.5"/><path d="M4.5 9.5V20h15V9.5M3.5 9.5h17"/><path d="M9.5 20v-5.5h5V20"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M9.5 8l-4 4 4 4M5.5 12H15"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 1 0 17.7 17"/><path d="M20 5v6.5h-6.5"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.6A3.8 3.8 0 0 1 17.5 18.5H7z"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M2.5 9c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5M2.5 15c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8 1.8-5z"/></symbol><symbol id="i-boat" viewBox="0 0 24 24"><path d="M3 14.5h18l-2.2 5H5.2L3 14.5z"/><path d="M12 3.5v11M12 4.5l6 8h-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.7 0-1 .8-1.6 1.8-1.6h2.2A4.2 4.2 0 0 0 21 10.8C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.3" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></symbol><symbol id="coin" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.2" fill="#E8AF4A"/><circle cx="10" cy="10" r="9.2" fill="none" stroke="#C88E2C" stroke-width="1.2"/><circle cx="10" cy="10" r="6.2" fill="#F2C66C"/><path d="M6.3 10.2c1.3-1.8 3.3-2.3 5.1-1.4l1.6-1.2v4.8l-1.6-1.2c-1.8.9-3.8.4-5.1-1z" fill="#8A5A10"/></symbol></svg>
+<main class="phone">
+<div class="status"><span>9:41</span><span class="sys"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.3-1.3A10.6 10.6 0 0 0 8 .4 10.6 10.6 0 0 0 .5 3.4l1.3 1.3A8.8 8.8 0 0 1 8 2.2zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.3-1.3A7.1 7.1 0 0 0 8 4a7.1 7.1 0 0 0-5 1.9l1.3 1.3c1-.9 2.3-1.4 3.7-1.4zM8 9.4 6 11.4 8 13.4l2-2z"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"/><rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="currentColor" opacity=".4"/></svg></span></div>
+
+<header class="appbar">
+  <a class="iconbtn" href="02-harbor.html" aria-label="Back"><svg class="i " aria-hidden="true"><use href="#i-back"/></svg></a>
+  <div class="title"><h1>Goals</h1><span class="sub"><svg class="coin-ico" viewBox="0 0 20 20" aria-hidden="true"><use href="#coin"/></svg><span class="num">284</span> coins</span></div>
+  <a class="iconbtn" href="03-menu.html" aria-label="Open menu"><svg class="i " aria-hidden="true"><use href="#i-menu"/></svg></a>
+</header>
+<div class="screen">
+  <div class="section quest">
+    <svg class="wave" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4"><path d="M2.5 9c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5M2.5 15c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5"/></svg>
+    <span class="kicker">Main quest</span>
+    <h3>Busy harbor</h3>
+    <p>Earn 250 coins in sales to open the route to Moon Cove.</p>
+    <div class="bar"><i style="width:79%"></i></div>
+    <div class="pr"><span class="num">198 / 250 coins</span><span>79%</span></div>
+    <div class="rw"><span><svg class="coin-ico" viewBox="0 0 20 20" aria-hidden="true"><use href="#coin"/></svg> 120</span><span><svg class="i xs" aria-hidden="true"><use href="#i-map"/></svg> Moon Cove</span><span><svg class="i xs" aria-hidden="true"><use href="#i-up"/></svg> Tide chart</span></div>
+    <a class="btn" href="09-map.html" style="margin-top:16px;background:#fff;color:var(--teal-press)"><svg class="i sm" aria-hidden="true"><use href="#i-map"/></svg> See it on the map</a>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>Daily goals</h2><span class="meta">Resets in 6h 12m</span></div>
+    <div class="card streak" style="margin-bottom:10px">
+      <span class="fl"><svg class="i " aria-hidden="true"><use href="#i-flame"/></svg></span>
+      <div style="flex:1"><div style="font:700 15px/1.2 var(--text)">5-day streak</div>
+        <div class="s muted" style="font-size:13px;margin-top:3px">+50 bonus coins on your next claim</div>
+        <div class="days"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+    </div>
+    <div class="list">
+      <div class="row g"><span class="thumb sea"><svg class="i " aria-hidden="true"><use href="#i-fish"/></svg></span>
+        <div class="grow"><div class="t">Dawn haul</div><div class="s">Catch 5 fish</div>
+        <div class="pl"><span class="bar thin gold"><i style="width:100%"></i></span><span class="cnt">5/5</span></div></div>
+        <a class="btn gold" href="#claim">Claim +15</a></div>
+      <div class="row g"><span class="thumb teal"><svg class="i " aria-hidden="true"><use href="#i-store"/></svg></span>
+        <div class="grow"><div class="t">Stock the pad</div><div class="s">Stock the counter 4 times</div>
+        <div class="pl"><span class="bar thin gold"><i style="width:100%"></i></span><span class="cnt">4/4</span></div></div>
+        <a class="btn gold" href="#claim">Claim +12</a></div>
+      <div class="row g"><span class="thumb coral"><svg class="i " aria-hidden="true"><use href="#i-users"/></svg></span>
+        <div class="grow"><div class="t">Counter rush</div><div class="s">Complete 3 counter sales</div>
+        <div class="pl"><span class="bar thin "><i style="width:66%"></i></span><span class="cnt">2/3</span></div></div>
+        <span class="price"><svg class="coin-ico" viewBox="0 0 20 20" aria-hidden="true"><use href="#coin"/></svg> 18</span></div>
+      <a class="row g" href="06-jobs.html"><span class="thumb gold"><svg class="i " aria-hidden="true"><use href="#i-jobs"/></svg></span>
+        <div class="grow"><div class="t">Harbor job</div><div class="s">Complete 1 delivery contract</div>
+        <div class="pl"><span class="bar thin "><i style="width:0%"></i></span><span class="cnt">0/1</span></div></div>
+        <span class="price"><svg class="coin-ico" viewBox="0 0 20 20" aria-hidden="true"><use href="#coin"/></svg> 25</span></a>
+      <div class="row g"><span class="thumb leaf"><svg class="i " aria-hidden="true"><use href="#i-target"/></svg></span>
+        <div class="grow"><div class="t">Perfect timing</div><div class="s">Land 1 perfect reel</div>
+        <div class="pl"><span class="bar thin "><i style="width:0%"></i></span><span class="cnt">0/1</span></div></div>
+        <span class="price"><svg class="coin-ico" viewBox="0 0 20 20" aria-hidden="true"><use href="#coin"/></svg> 20</span></div>
+    </div>
+  </div>
+</div>
+<div class="dockbar"><a class="btn gold lg" href="#claim-all"><svg class="i sm" aria-hidden="true"><use href="#i-gift"/></svg> Claim 2 rewards · +77 coins</a></div>
+<div class="home-ind"></div>
+</main>
+</body>
+</html>

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.willio.jeanvilma.fishshopping.ui.ComposeUiTags
 import com.willio.jeanvilma.fishshopping.ui.hud.TitleMenuContent
@@ -36,7 +37,7 @@ class TitleMenuInstrumentedTest {
                 )
             }
         }
-        composeRule.onNodeWithTag(ComposeUiTags.TITLE_PLAY).assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag(ComposeUiTags.TITLE_PLAY).performScrollTo().assertIsDisplayed().performClick()
         assertEquals(1, play)
     }
 }

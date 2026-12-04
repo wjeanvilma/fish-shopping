@@ -14,6 +14,7 @@ object ComposeUiTags {
     const val TITLE_PLAY = "title.play"
     const val TITLE_ANALYTICS_ALLOW = "title.analytics.allow"
     const val TITLE_ANALYTICS_DECLINE = "title.analytics.decline"
+    const val TITLE_SETTINGS = "title.settings"
 
     const val OFFLINE_ROOT = "offline.root"
     const val OFFLINE_CONTINUE = "offline.continue"
@@ -38,6 +39,8 @@ object ComposeUiTags {
     const val PHOTO_SNAP = "photo.snap"
     const val DECOR_PLACE = "decor.place"
     const val HUD_TOOLBAR = "hud.toolbar"
+    const val HUD_DOCK = "hud.dock"
+    const val HUD_CONTEXT_ACTION = "hud.contextAction"
     const val DEEPLINK_READY = "deeplink.ready"
     const val GOALS_WEEKLY = "goals.weekly"
     const val GOALS_ENDGAME = "goals.endgame"
@@ -61,6 +64,7 @@ object ComposeUiTags {
         TITLE_PLAY,
         TITLE_ANALYTICS_ALLOW,
         TITLE_ANALYTICS_DECLINE,
+        TITLE_SETTINGS,
         OFFLINE_ROOT,
         OFFLINE_CONTINUE,
         PAUSE_ROOT,
@@ -82,6 +86,8 @@ object ComposeUiTags {
         PHOTO_SNAP,
         DECOR_PLACE,
         HUD_TOOLBAR,
+        HUD_DOCK,
+        HUD_CONTEXT_ACTION,
         DEEPLINK_READY,
         GOALS_WEEKLY,
         GOALS_ENDGAME,

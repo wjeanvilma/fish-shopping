@@ -12,7 +12,17 @@ sealed interface GameUiState {
         val cloudConflict: CloudConflictView? = null,
         val localRecovery: LocalRecoveryView? = null,
         val settings: GameSettings = GameSettings(),
+        /** Lightweight save card for the welcome shell (Phase 1 PNG UI). */
+        val savePreview: TitleSavePreview? = null,
     ) : GameUiState
+
+    data class TitleSavePreview(
+        val stallName: String,
+        val harborName: String,
+        val day: Int,
+        val coins: Long,
+        val synced: Boolean,
+    )
     data class Ready(
         val view: SimView,
         val upgradesOpen: Boolean,

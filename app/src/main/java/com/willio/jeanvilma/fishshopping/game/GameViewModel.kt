@@ -598,6 +598,7 @@ class GameViewModel(app: Application) :
             cloudConflict = cloudConflictView,
             localRecovery = localRecoveryView,
             settings = settings,
+            savePreview = if (hasSave) buildTitleSavePreview() else null,
         )
         // Finish 3.0 Phase 20 — App Link may arrive during Loading; continue once Title is up.
         if (pendingDeepLink != null &&
@@ -608,6 +609,23 @@ class GameViewModel(app: Application) :
         ) {
             continueGame()
         }
+    }
+
+    private fun buildTitleSavePreview(): GameUiState.TitleSavePreview? {
+        val pack = content ?: return null
+        val text = store.readCandidates().firstOrNull()?.second ?: return null
+        val candidate = CloudSync.peek(text) ?: return null
+        val harborName = pack.harborsById[candidate.harborId]?.name
+            ?: candidate.harborId.ifBlank { "Harbor" }
+        val dayLen = pack.ecology.dayLengthTicks.coerceAtLeast(1).toLong()
+        val day = (candidate.tick / dayLen).toInt().coerceAtLeast(0) + 1
+        return GameUiState.TitleSavePreview(
+            stallName = "Your Fish Stall",
+            harborName = harborName,
+            day = day,
+            coins = candidate.coins,
+            synced = settings.cloudSyncEnabled && cloud.available,
+        )
     }
 
     /** Block until saves queued before this call have been written. */

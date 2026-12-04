@@ -46,8 +46,9 @@ import {
 } from "./portraitLayout";
 import { formatCoins, formatRushSeconds } from "./hudFormat";
 import { BrandMark, CenterCard } from "./HudPrimitives";
-import { CarryIndicator, MessageTicker, StationCard, TimingMeter } from "./HudChrome";
+import { MessageTicker, TimingMeter } from "./HudChrome";
 import { CloudConflictPanel, LocalRecoveryPanel, TitleScreen } from "./TitlePanels";
+import { WEB_SHELL_MARKER, WEB_SHELL_PHASE } from "./shell";
 import { PausePanel, SettingsPanel } from "./PauseSettingsPanels";
 import { BagDetailPanel, BaitKioskPanel, StationDetailPanel } from "./StationBagPanels";
 import { BusinessDashboardPanel } from "./BusinessDashboardPanel";
@@ -58,7 +59,25 @@ import { OfflineSummaryPanel } from "./OfflineSummaryPanel";
 import { QuestLogPanel } from "./QuestLogPanel";
 import { ContractsPanel } from "./ContractsPanel";
 import { StaffPanel } from "./StaffPanel";
-import { BannerStack, CoinsPill, DecorModeOverlay, HarborChip, HudToolbar, MenuDrawer, PhotoModeOverlay, navItems } from "./HudShell";
+import { BannerStack, DecorModeOverlay, PhotoModeOverlay } from "./HudShell";
+import {
+  HarborContextAction,
+  HarborKeysHint,
+  HarborObjectiveCard,
+  HarborQuickDock,
+  HarborTopLeft,
+  HarborTopRight,
+  WEB_HARBOR_MARKER,
+  WEB_HARBOR_PHASE,
+  harborDockBadgeCount,
+} from "./HarborPlayChrome";
+import {
+  HarborMenuDrawer,
+  WEB_MENU_MARKER,
+  WEB_MENU_PHASE,
+  harborMenuDay,
+  harborMenuReputationStars,
+} from "./HarborMenuDrawer";
 import { WEB_E2E_IDS } from "../e2e/webE2eIds";
 
 export { formatCoins } from "./hudFormat";
@@ -315,12 +334,6 @@ function Hud({ host, state, portrait }: { host: GameHost; state: HostState; port
   /** Cozy art pass 5: play / photo / decor modes + compact-nav menu drawer. */
   const [mode, setMode] = useState<"play" | "photo" | "decor">("play");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [narrow, setNarrow] = useState(() => window.innerWidth < 1100);
-  useEffect(() => {
-    const onResize = () => setNarrow(window.innerWidth < 1100);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
 
   // Keyboard: WASD / arrows move, U/H/G/J/M/I panels, Escape closes the panel.
   useEffect(() => {
@@ -415,15 +428,55 @@ function Hud({ host, state, portrait }: { host: GameHost; state: HostState; port
   if (mode === "decor") {
     return <DecorModeOverlay v={v} host={host} onExit={exitMode} onOpenShop={() => { setMode("play"); host.setQuestsOpen(true); }} />;
   }
-  const nav = navItems(host, () => setMode("photo"), () => setMode("decor"));
-  const compactNav = portrait || narrow || touch;
+  const upgradesBadge = harborDockBadgeCount(v.upgrades, "upgrades");
+  const goalsBadge = harborDockBadgeCount(v.dailyGoals, "goals");
+  const jobsBadge = v.activeContracts.length;
+  const menuBadge = upgradesBadge > 0 || goalsBadge > 0;
   return (
     <div
       className={`hud${portrait ? " hud-portrait" : " hud-landscape"}`}
       style={{ ["--hud-font-scale" as string]: String(hudScale) }}
+      data-web-shell-phase={WEB_SHELL_PHASE}
+      data-web-shell-marker={WEB_SHELL_MARKER}
+      data-web-harbor-phase={WEB_HARBOR_PHASE}
+      data-web-harbor-marker={WEB_HARBOR_MARKER}
+      data-web-menu-phase={WEB_MENU_PHASE}
+      data-web-menu-marker={WEB_MENU_MARKER}
     >
-      <HarborChip v={v} portrait={portrait} />
-      <CoinsPill coins={formatCoins(v.coins)} label={t("hud.coins")} />
+      <div className="fs-hud-tl">
+        <HarborTopLeft
+          coins={v.coins}
+          harborRating={v.harborRating}
+          menuBadge={menuBadge}
+          onMenu={() => setMenuOpen(true)}
+        />
+        {v.objective ? (
+          <HarborObjectiveCard
+            objective={v.objective}
+            frictionNudge={frictionNudge}
+            onOpenGoals={() => host.setQuestsOpen(true)}
+          />
+        ) : null}
+        {frictionNudge ? (
+          <div
+            className="small muted"
+            style={{ pointerEvents: "none" }}
+            role="status"
+            aria-live="polite"
+            aria-label={t("a11y.frictionNudgeLive")}
+            data-testid={WEB_E2E_IDS.FRICTION_NUDGE}
+          >
+            {frictionNudge}
+          </div>
+        ) : null}
+      </div>
+      <HarborTopRight
+        dayPartName={v.dayPartName}
+        weatherName={v.weatherName}
+        tidePhaseName={v.tidePhaseName}
+        harborName={v.harborName}
+        onMap={() => host.setMapOpen(true)}
+      />
       <BannerStack>
       {v.rush && (
         <div className="pill rush-banner" aria-live="polite">
@@ -473,29 +526,47 @@ function Hud({ host, state, portrait }: { host: GameHost; state: HostState; port
         </div>
       )}
       </BannerStack>
-      <HudToolbar items={nav} compact={compactNav} onMenu={() => setMenuOpen(true)} ariaLabel={t("hud.toolbar")} />
-      {menuOpen && <MenuDrawer items={nav} onClose={() => setMenuOpen(false)} />}
-      {v.objective && (
-        <div className={`panel objective${portrait ? " objective-portrait" : ""}`}>
-          <div className="eyebrow">
-            {v.objective.eyebrow}
-            {v.objective.detail ? <span className="objective-detail"> {v.objective.detail}</span> : null}
-          </div>
-          <div>{v.objective.text}</div>
-          {frictionNudge ? (
-            <div
-              className="small muted"
-              style={{ marginTop: 6 }}
-              role="status"
-              aria-live="polite"
-              aria-label={t("a11y.frictionNudgeLive")}
-              data-testid={WEB_E2E_IDS.FRICTION_NUDGE}
-            >
-              {frictionNudge}
-            </div>
-          ) : null}
-        </div>
+      {menuOpen && (
+        <HarborMenuDrawer
+          stallName={t("title.stallName")}
+          harborName={v.harborName}
+          day={harborMenuDay(v.tick)}
+          coins={v.coins}
+          reputationLabel={harborMenuReputationStars(v.reputationScorePermille)}
+          speciesDiscovered={v.speciesBook.discovered}
+          bagUsed={v.bagUsedUnits}
+          bagCap={v.bagCapacityUnits}
+          upgradesBadge={upgradesBadge}
+          jobsActive={jobsBadge}
+          goalsBadge={goalsBadge}
+          speciesTotal={v.speciesBook.total}
+          onClose={() => setMenuOpen(false)}
+          onMap={() => host.setMapOpen(true)}
+          onBag={() => host.setBagOpen(true)}
+          onUpgrades={() => host.setUpgradesOpen(true)}
+          onJobs={() => host.setContractsOpen(true)}
+          onGoals={() => host.setQuestsOpen(true)}
+          onStaff={() => host.setStaffOpen(true)}
+          onLedger={() => host.setDashboardOpen(true)}
+          onSpeciesBook={() => host.setSpeciesBookOpen(true)}
+          onSettings={() => host.setSettingsOpen(true)}
+          onSaveExit={() => void host.returnToTitle()}
+        />
       )}
+      <HarborQuickDock
+        bagUsed={v.bagUsedUnits}
+        bagCap={v.bagCapacityUnits}
+        jobsBadge={jobsBadge}
+        goalsBadge={goalsBadge}
+        upgradesBadge={upgradesBadge}
+        controlsHelp={controlsHelpLine()}
+        toolbarLabel={t("hud.toolbar")}
+        onBag={() => host.setBagOpen(true)}
+        onJobs={() => host.setContractsOpen(true)}
+        onGoals={() => host.setQuestsOpen(true)}
+        onLedger={() => host.setDashboardOpen(true)}
+        onUpgrades={() => host.setUpgradesOpen(true)}
+      />
       {touch ? (
         <>
           <Joystick
@@ -510,14 +581,16 @@ function Hud({ host, state, portrait }: { host: GameHost; state: HostState; port
           )}
         </>
       ) : (
-        <div className={`panel keys-hint keys-hint-${state.settings.joystickSide}${portrait ? " keys-hint-portrait" : ""}`}>
-          {desktopKeysHint({ tapToMove: state.settings.tapToMove })}
-        </div>
+        <HarborKeysHint
+          side={state.settings.joystickSide === "left" ? "left" : "right"}
+          title={desktopKeysHint({ tapToMove: state.settings.tapToMove })}
+        />
       )}
       {v.context && (
-        <StationCard
+        <HarborContextAction
           card={v.context}
           stations={v.stations}
+          customersWaiting={v.customersWaiting}
           shapeCues={state.settings.shapeCues}
           onOpen={() => host.setStationOpen(true)}
           onCycleRecipe={v.context.stationId ? () => host.cycleStationRecipe(v.context!.stationId!) : undefined}
@@ -558,15 +631,21 @@ function Hud({ host, state, portrait }: { host: GameHost; state: HostState; port
           </button>
         </div>
       )}
-      <CarryIndicator v={v} onOpen={() => host.setBagOpen(true)} />
       {warehouseOpen && (
         <WarehousePanel warehouse={v.warehouse} onClose={() => host.setWarehouseOpen(false)} />
       )}
       {upgradesOpen && (
-        <UpgradePanel upgrades={v.upgrades} coins={v.coins} onBuy={(id) => host.purchase(id)} onClose={() => host.setUpgradesOpen(false)} />
+        <UpgradePanel
+          v={v}
+          host={host}
+          onBuy={(id) => host.purchase(id)}
+          onClose={() => host.setUpgradesOpen(false)}
+        />
       )}
       {staffOpen && (
         <StaffPanel
+          v={v}
+          host={host}
           staff={v.staff}
           workers={v.workers}
           staffGear={v.staffGear}
@@ -601,6 +680,8 @@ function Hud({ host, state, portrait }: { host: GameHost; state: HostState; port
       )}
       {questsOpen && (
         <QuestLogPanel
+          v={v}
+          host={host}
           quests={v.quests}
           prestigeUnlocked={v.prestigeUnlocked}
           prestigeLockedReason={v.prestigeLockedReason}
@@ -644,6 +725,7 @@ function Hud({ host, state, portrait }: { host: GameHost; state: HostState; port
           endgameCrestCount={v.endgameCrestCount}
           endgameTiers={v.endgameTiers}
           endgameChallenges={v.endgameChallenges}
+          onOpenMap={() => host.setMapOpen(true)}
           onClose={() => {
             host.setPreviewCosmeticId(null);
             host.setQuestsOpen(false);
@@ -655,15 +737,8 @@ function Hud({ host, state, portrait }: { host: GameHost; state: HostState; port
       )}
       {contractsOpen && (
         <ContractsPanel
-          unlocked={v.contractsUnlocked}
-          lockedReason={v.contractsLockedReason}
-          offers={v.contractOffers}
-          active={v.activeContracts}
-          refreshTicksLeft={v.contractRefreshTicksLeft}
-          failStreak={v.contractFailStreak}
-          failStreakThreshold={v.contractFailStreakThreshold}
-          ticksUntilNearestContractDeadline={v.ticksUntilNearestContractDeadline}
-          contractBoardPressurePermille={v.contractBoardPressurePermille}
+          v={v}
+          host={host}
           onAccept={(id) => host.acceptContract(id)}
           onDeliver={(id) => host.deliverContract(id)}
           onClose={() => host.setContractsOpen(false)}
@@ -671,11 +746,17 @@ function Hud({ host, state, portrait }: { host: GameHost; state: HostState; port
       )}
       {mapOpen && (
         <HarborMapPanel
+          v={v}
+          host={host}
           harbors={v.harbors}
           fullHarborUnlock={v.fullHarborUnlock}
           onTravel={(id) => host.travelToHarbor(id)}
           onUnlockAll={() => host.purchaseFullHarborUnlock()}
           onRestoreUnlock={() => host.restoreFullHarborUnlock()}
+          onOpenGoals={() => {
+            host.setMapOpen(false);
+            host.setQuestsOpen(true);
+          }}
           onClose={() => host.setMapOpen(false)}
         />
       )}
@@ -705,9 +786,11 @@ function Hud({ host, state, portrait }: { host: GameHost; state: HostState; port
       {bagOpen && (
         <BagDetailPanel
           v={v}
+          host={host}
           onSelectBait={(id) => host.selectBait(id)}
           onSelectTechnique={(id) => host.selectTechnique(id)}
           onClose={() => host.setBagOpen(false)}
+          onOpenUpgrades={() => host.setUpgradesOpen(true)}
         />
       )}
       {stationOpen && v.baitOffers.length > 0 && (

@@ -181,6 +181,7 @@ private fun Hud(state: GameUiState.Ready, vm: GameViewModel) {
     val v = state.view
     // Cozy art pass 5: photo / decorate modes replace the HUD while active.
     var cozyMode by remember { mutableStateOf(CozyMode.PLAY) }
+    var harborMenuOpen by remember { mutableStateOf(false) }
     when (cozyMode) {
         CozyMode.PHOTO -> { PhotoModeOverlay(v, vm) { cozyMode = CozyMode.PLAY }; return }
         CozyMode.DECOR -> {
@@ -217,10 +218,11 @@ private fun Hud(state: GameUiState.Ready, vm: GameViewModel) {
     val anyPanel = state.offlineReport != null || state.pauseOpen || state.settingsOpen
         || state.bagOpen || state.stationOpen || state.upgradesOpen || state.staffOpen
         || state.questsOpen || state.contractsOpen || state.mapOpen || state.warehouseOpen
-        || state.speciesBookOpen || state.dashboardOpen
+        || state.speciesBookOpen || state.dashboardOpen || harborMenuOpen
 
     BackHandler {
         when {
+            harborMenuOpen -> harborMenuOpen = false
             state.offlineReport != null -> vm.dismissOfflineReport()
             state.pauseOpen -> vm.setPauseOpen(false)
             state.settingsOpen -> vm.setSettingsOpen(false)
@@ -308,12 +310,8 @@ private fun Hud(state: GameUiState.Ready, vm: GameViewModel) {
             },
     ) {
         val portrait = maxWidth < maxHeight
-        // Phase 20: always meet design-token minTouchTargetDp (48).
-        val actionMinHeight = 48.dp
         val stickWidthFraction = if (portrait) 0.56f else 0.42f
         val stickHeightFraction = if (portrait) 0.36f else 0.48f
-        val harborMetaMax = if (portrait) maxWidth * 0.46f else maxWidth * 0.42f
-        val actionsMax = if (portrait) maxWidth * 0.50f else maxWidth * 0.52f
         // Tap-to-move zone opposite the stick so it does not fight the floating pad.
         if (settings.tapToMove && !anyPanel) {
             val tapAlign = if (settings.joystickSide == JoystickSide.LEFT) {
@@ -344,60 +342,18 @@ private fun Hud(state: GameUiState.Ready, vm: GameViewModel) {
                     },
             )
         }
-        // Top left: current harbor + rating stars (prestige-lite).
-        Pill(Modifier.align(Alignment.TopStart).widthIn(max = harborMetaMax)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    v.harborName,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (!portrait) {
-                    v.harborSpecializationName?.let { spec ->
-                        Text(buildString { append("· "); append((spec).toString()) },
-                            style = Tabular,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
-                            maxLines = 1,
-                        )
-                    }
-                }
-                if (v.harborRating > 0) {
-                    Text(
-                        UiStrings.t("hud.star").repeat(v.harborRating),
-                        style = Tabular,
-                        color = MaterialTheme.colorScheme.secondary,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                Text(buildString { append("· Rep "); append((v.reputationScorePermille / 10).toString()); append("%") },
-                    style = Tabular,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
-                    maxLines = 1,
-                )
-                if (!portrait) {
-                    val weatherLine =
-                        "· ${v.dayPartName} · ${v.weatherName} · ${v.tidePhaseName} · ${v.activeTechniqueName}" +
-                            (if (v.tideChartOwned) " · chart" else "") +
-                            (if (v.preferredBaitId != null) " · bait set" else "")
-                    Text(
-                        weatherLine,
-                        style = Tabular,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
-                        maxLines = 1,
-                        modifier = Modifier.semantics {
-                            contentDescription =
-                                "${UiStrings.t("hud.weatherTide")}: ${v.weatherName}, ${v.tidePhaseName}"
-                            liveRegion = LiveRegionMode.Polite
-                        },
-                    )
-                }
-            }
-        }
+        // Phase 2 PNG harbor chrome — top bar, objective, stick, context action, dock.
+        val menuBadge = v.activeContracts.isNotEmpty() ||
+            v.dailyGoals.any { !it.claimed } ||
+            v.objective != null
+        HarborTopBar(
+            coins = v.coins,
+            tidePhaseName = v.tidePhaseName,
+            clockLabel = harborClockLabel(v.dayProgressPermille),
+            menuBadge = menuBadge,
+            onMenu = { harborMenuOpen = true },
+            modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+        )
         val rivalPressuring = v.rivalPressureActive || v.activeRivalIds.isNotEmpty()
         if (rivalPressuring) {
             Pill(
@@ -419,159 +375,47 @@ private fun Hud(state: GameUiState.Ready, vm: GameViewModel) {
                 )
             }
         }
-        // Top centre: coins.
-        Pill(Modifier.align(Alignment.TopCenter), background = MaterialTheme.colorScheme.secondary) {
-            Text(UiStrings.t("hud.coinsAmount", mapOf("amount" to formatCoins(v.coins))), style = Tabular, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-        }
+        // Compact event banners under the top bar.
+        var bannerPad = 52.dp
         v.rush?.let { rush ->
             Pill(
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 52.dp),
+                Modifier.align(Alignment.TopCenter).padding(top = bannerPad),
                 background = MaterialTheme.colorScheme.primary,
             ) {
-                Text(buildString { append((rush.name).toString()); append(" · "); append((formatRushSeconds(rush.ticksRemaining)).toString()); append("s") },
+                Text(
+                    buildString { append(rush.name); append(" · "); append(formatRushSeconds(rush.ticksRemaining)); append("s") },
                     style = Tabular,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
             }
+            bannerPad += 44.dp
         }
         v.seasonalEvent?.let { seasonal ->
             Pill(
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = if (v.rush != null) 96.dp else 52.dp),
+                Modifier.align(Alignment.TopCenter).padding(top = bannerPad),
                 background = Color(0xFF1A6B6B),
             ) {
-                Text(buildString { append((seasonal.name).toString()); append(" · "); append((formatRushSeconds(seasonal.ticksRemaining)).toString()); append("s") },
+                Text(
+                    buildString { append(seasonal.name); append(" · "); append(formatRushSeconds(seasonal.ticksRemaining)); append("s") },
                     style = Tabular,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFFF4FFFE),
                 )
             }
+            bannerPad += 44.dp
         }
-        visibleCosmeticId?.let { cosmeticId ->
-            val bannerTop = when {
-                v.rush != null && v.seasonalEvent != null -> 140.dp
-                v.rush != null || v.seasonalEvent != null -> 96.dp
-                else -> 52.dp
-            }
-            Pill(
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = bannerTop),
-                background = Color(0xFF4A3A2A),
-            ) {
-                val label = if (previewCosmeticId != null) "Preview" else "Banner"
-                Text(buildString { append((label).toString()); append(" · "); append((CosmeticPresentation.titleFor(cosmeticId)).toString()) },
-                    style = Tabular,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFFFFF6EA),
-                )
-            }
-        }
-        if (v.supervisorOnDuty) {
-            val supervisorTop = when {
-                visibleCosmeticId != null && v.rush != null && v.seasonalEvent != null -> 184.dp
-                visibleCosmeticId != null && (v.rush != null || v.seasonalEvent != null) -> 140.dp
-                visibleCosmeticId != null -> 96.dp
-                v.rush != null && v.seasonalEvent != null -> 140.dp
-                v.rush != null || v.seasonalEvent != null -> 96.dp
-                else -> 52.dp
-            }
-            Pill(
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = supervisorTop),
-                background = MaterialTheme.colorScheme.surface,
-            ) {
-                Text(UiStrings.t("hud.supervisorOnDuty"), style = Tabular, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-            }
-        }
-        if (state.settings.showBalanceStrip) {
-            val rates = v.telemetryRates
-            val stripTop = when {
-                v.supervisorOnDuty && v.rush != null && v.seasonalEvent != null -> 184.dp
-                v.supervisorOnDuty && (v.rush != null || v.seasonalEvent != null) -> 140.dp
-                v.supervisorOnDuty || (v.rush != null && v.seasonalEvent != null) -> 96.dp
-                v.rush != null || v.seasonalEvent != null -> 96.dp
-                else -> 52.dp
-            }
-            val topName = rates.topSpecies.firstOrNull()?.let {
-                " · Top ${it.name} ${it.sharePermille / 10}%"
-            }.orEmpty()
-            Pill(
-                Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = stripTop),
-                background = Color(0xFF2A3A4A),
-            ) {
-                Text(buildString { append("Abandon "); append((rates.abandonPermille / 10).toString()); append("% · Wage "); append((rates.wageRatioPermille / 10).toString()); append("%"); append((topName).toString()) },
-                    style = Tabular,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFFE8F0F8),
-                )
-            }
-        }
-        // Top right: management (wraps in portrait — Phase 28). Finish 4.0 Phase 26 extract.
-        HudNavToolbarContent(
-            onPause = { vm.setPauseOpen(true) },
-            onMap = { vm.setMapOpen(true) },
-            onWarehouse = { vm.setWarehouseOpen(true) },
-            onGoals = { vm.setQuestsOpen(true) },
-            onJobs = { vm.setContractsOpen(true) },
-            onStaff = { vm.setStaffOpen(true) },
-            onDash = { vm.setDashboardOpen(true) },
-            onUpgrades = { vm.setUpgradesOpen(true) },
-            modifier = Modifier.align(Alignment.TopEnd),
-            actionsMax = actionsMax,
-            actionMinHeight = actionMinHeight,
-            onDecor = { cozyMode = CozyMode.DECOR },
-            onPhoto = { cozyMode = CozyMode.PHOTO },
-            compact = portrait,
-        )
-        // Coaching: mid-left in landscape; above the stick in portrait (Phase 28).
         v.objective?.let { obj ->
-            val objectiveAlign = if (portrait) Alignment.BottomStart else Alignment.CenterStart
-            val objectiveMod = if (portrait) {
-                Modifier
-                    .align(objectiveAlign)
-                    .fillMaxWidth()
-                    .padding(bottom = maxHeight * stickHeightFraction + 8.dp)
-            } else {
-                Modifier.align(objectiveAlign).widthIn(max = 220.dp)
-            }
-            Surface(
-                objectiveMod,
-                shape = PanelShape, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-            ) {
-                Column(Modifier.padding(12.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(obj.eyebrow, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                        obj.detail?.let {
-                            Text(it, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                        }
-                    }
-                    Text(obj.text, fontWeight = FontWeight.Medium)
-                    frictionNudge?.let { tip ->
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            tip,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.Gray,
-                            modifier = Modifier
-                                .testTag(ComposeUiTags.FRICTION_NUDGE)
-                                .semantics {
-                                    contentDescription = UiStrings.t("a11y.frictionNudgeLive")
-                                    liveRegion = LiveRegionMode.Polite
-                                },
-                        )
-                    }
-                }
-            }
+            HarborObjectiveCard(
+                objective = obj,
+                frictionNudge = frictionNudge,
+                onClick = { vm.setQuestsOpen(true) },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = bannerPad + 8.dp),
+            )
         }
-        // Floating joystick pad on the chosen side (appears under the finger).
+        val dockClearance = 100.dp
         val stickAlign = if (settings.joystickSide == JoystickSide.LEFT) {
             Alignment.BottomStart
         } else {
@@ -582,10 +426,10 @@ private fun Hud(state: GameUiState.Ready, vm: GameViewModel) {
             diameter = (GameSettings.BASE_DIAMETER_DP * settings.joystickScale).dp,
             modifier = Modifier
                 .align(stickAlign)
+                .padding(bottom = dockClearance)
                 .fillMaxWidth(stickWidthFraction)
-                .fillMaxHeight(stickHeightFraction),
+                .fillMaxHeight(stickHeightFraction * 0.85f),
         )
-        // Phase 20: HUD tap-to-move tip (never a world texture).
         if (settings.tapToMove && !anyPanel) {
             val tipAlign = if (settings.joystickSide == JoystickSide.LEFT) {
                 Alignment.BottomEnd
@@ -595,6 +439,7 @@ private fun Hud(state: GameUiState.Ready, vm: GameViewModel) {
             Surface(
                 Modifier
                     .align(tipAlign)
+                    .padding(bottom = dockClearance + 12.dp)
                     .padding(12.dp),
                 shape = PanelShape,
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
@@ -606,27 +451,25 @@ private fun Hud(state: GameUiState.Ready, vm: GameViewModel) {
                 )
             }
         }
-        // Bottom centre: station card, only in range.
-        v.context?.let { card ->
-            StationCard(
-                card,
-                stations = v.stations,
-                shapeCues = settings.shapeCues,
-                onOpen = { vm.setStationOpen(true) },
-                onCycleRecipe = card.stationId?.let { id -> { vm.cycleStationRecipe(id) } },
+        val contextLabel = harborContextActionLabel(v)
+        if (contextLabel != null && !v.fishingCanReel) {
+            val waiting = harborWaitingCount(v)
+            HarborContextAction(
+                label = contextLabel,
+                waitingLabel = if (waiting > 0) UiStrings.t("hud.waitingCount", mapOf("count" to waiting.toString())) else null,
+                onClick = { vm.setStationOpen(true) },
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .then(if (portrait) Modifier.fillMaxWidth(0.92f) else Modifier),
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = dockClearance + 8.dp, end = 6.dp),
             )
         }
         if (v.fishingCanReel) {
             Column(
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = if (portrait) maxHeight * stickHeightFraction else 120.dp),
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = dockClearance + 8.dp, end = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                // Finish 5.0 Phase 4 — cast phase label (waiting / strike / fight).
                 v.castPhase?.let { phase ->
                     Text(
                         when (phase) {
@@ -652,43 +495,46 @@ private fun Hud(state: GameUiState.Ready, vm: GameViewModel) {
                         strikeEnd = v.castStrikeEnd01,
                         modifier = Modifier
                             .padding(bottom = 8.dp)
-                            .widthIn(min = 180.dp, max = 240.dp)
-                            .fillMaxWidth(0.55f)
+                            .widthIn(min = 140.dp, max = 200.dp)
+                            .fillMaxWidth(0.45f)
                             .height(14.dp),
                     )
                 }
-                Button(
+                HarborContextAction(
+                    label = harborContextActionLabel(v) ?: "Reel",
+                    waitingLabel = null,
                     onClick = vm::reel,
-                    modifier = Modifier.heightIn(min = actionMinHeight),
-                    enabled = true,
-                ) {
-                    val prefix = when {
-                        settings.shapeCues && v.fishingTimingTier == "perfect" -> "★ "
-                        settings.shapeCues && v.fishingTimingTier == "good" -> "● "
-                        else -> ""
-                    }
-                    Text(
-                        prefix + when {
-                            v.fishingTimingTier == "perfect" -> "Perfect!"
-                            v.fishingTimingTier == "good" -> "Good!"
-                            v.castPhase == "strike" -> "Strike reel!"
-                            v.fishingTimingWindow -> "Reel!"
-                            else -> "Reel"
-                        },
-                    )
-                }
+                )
             }
         }
-        // Bottom right: carry indicator.
-        CarryIndicator(v, onOpen = { vm.setBagOpen(true) }, modifier = Modifier.align(Alignment.BottomEnd))
-
+        val activeDock = when {
+            state.bagOpen -> HarborDockTab.Bag
+            state.contractsOpen -> HarborDockTab.Jobs
+            state.questsOpen -> HarborDockTab.Goals
+            state.upgradesOpen -> HarborDockTab.Upgrades
+            else -> null
+        }
+        HarborQuickDock(
+            bagLabel = UiStrings.t(
+                "hud.bagFill",
+                mapOf("used" to v.bagUsedUnits.toString(), "cap" to v.bagCapacityUnits.toString()),
+            ),
+            jobsBadge = v.activeContracts.size,
+            goalsBadge = v.dailyGoals.count { !it.claimed },
+            active = activeDock,
+            onBag = { vm.setBagOpen(true) },
+            onJobs = { vm.setContractsOpen(true) },
+            onGoals = { vm.setQuestsOpen(true) },
+            onUpgrades = { vm.setUpgradesOpen(true) },
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
         if (state.upgradesOpen) {
             UpgradePanel(
                 upgrades = v.upgrades,
                 coins = v.coins,
                 onBuy = vm::purchase,
                 onClose = { vm.setUpgradesOpen(false) },
-                modifier = Modifier.align(Alignment.Center),
+                onMenu = { harborMenuOpen = true },
             )
         }
         if (state.staffOpen) {
@@ -714,15 +560,20 @@ private fun Hud(state: GameUiState.Ready, vm: GameViewModel) {
                 onSelectBranch = vm::selectWorkerBranch,
                 onSetSchedule = vm::setWorkerSchedule,
                 onClose = { vm.setStaffOpen(false) },
-                modifier = Modifier.align(Alignment.Center),
+                onMenu = { harborMenuOpen = true },
             )
         }
         if (state.dashboardOpen) {
             BusinessDashboardPanel(
                 dash = v.businessDashboard,
                 journalLines = state.offlineReport?.journalLines.orEmpty(),
+                coins = v.coins,
                 onClose = { vm.setDashboardOpen(false) },
-                modifier = Modifier.align(Alignment.Center),
+                onMenu = { harborMenuOpen = true },
+                onHireStaff = {
+                    vm.setDashboardOpen(false)
+                    vm.setStaffOpen(true)
+                },
             )
         }
         if (state.questsOpen) {
@@ -774,14 +625,20 @@ private fun Hud(state: GameUiState.Ready, vm: GameViewModel) {
                     previewCosmeticId = null
                     vm.setQuestsOpen(false)
                 },
-                modifier = Modifier.align(Alignment.Center),
+                onMenu = { harborMenuOpen = true },
+                onOpenMap = {
+                    previewCosmeticId = null
+                    vm.setQuestsOpen(false)
+                    vm.setMapOpen(true)
+                },
             )
         }
         if (state.speciesBookOpen) {
             SpeciesBookPanel(
                 book = v.speciesBook,
+                coins = v.coins,
                 onClose = { vm.setSpeciesBookOpen(false) },
-                modifier = Modifier.align(Alignment.Center),
+                onMenu = { harborMenuOpen = true },
             )
         }
         if (state.contractsOpen) {
@@ -795,118 +652,155 @@ private fun Hud(state: GameUiState.Ready, vm: GameViewModel) {
                 failStreakThreshold = v.contractFailStreakThreshold,
                 ticksUntilNearestContractDeadline = v.ticksUntilNearestContractDeadline,
                 contractBoardPressurePermille = v.contractBoardPressurePermille,
+                coins = v.coins,
                 onAccept = vm::acceptContract,
                 onDeliver = vm::deliverContract,
                 onClose = { vm.setContractsOpen(false) },
-                modifier = Modifier.align(Alignment.Center),
+                onMenu = { harborMenuOpen = true },
             )
         }
         if (state.mapOpen) {
             HarborMapPanel(
                 harbors = v.harbors,
                 fullHarborUnlock = v.fullHarborUnlock,
+                coins = v.coins,
+                quests = v.quests,
                 onTravel = vm::travelToHarbor,
                 onUnlockAll = vm::purchaseFullHarborUnlock,
                 onRestoreUnlock = vm::restoreFullHarborUnlock,
                 onClose = { vm.setMapOpen(false) },
-                modifier = Modifier.align(Alignment.Center),
+                onMenu = { harborMenuOpen = true },
+                onOpenGoals = {
+                    vm.setMapOpen(false)
+                    vm.setQuestsOpen(true)
+                },
             )
         }
         if (state.warehouseOpen) {
             WarehousePanel(
                 warehouse = v.warehouse,
+                coins = v.coins,
                 onClose = { vm.setWarehouseOpen(false) },
-                modifier = Modifier.align(Alignment.Center),
+                onMenu = { harborMenuOpen = true },
             )
         }
     }
         if (state.pauseOpen) {
-            OverlayScrim(onDismiss = { vm.setPauseOpen(false) }) {
-                PausePanel(
-                    onResume = { vm.setPauseOpen(false) },
-                    onSettings = { vm.setSettingsOpen(true) },
-                    onTitle = vm::returnToTitle,
-                )
-            }
+            PausePanel(
+                coins = v.coins,
+                onResume = { vm.setPauseOpen(false) },
+                onSettings = { vm.setSettingsOpen(true) },
+                onTitle = vm::returnToTitle,
+                onMenu = { harborMenuOpen = true },
+            )
         }
         if (state.settingsOpen) {
-            OverlayScrim(onDismiss = { vm.setSettingsOpen(false) }) {
-                SettingsPanel(
-                    settings = state.settings,
-                    cloudAvailable = vm.cloudAvailable(),
-                    saveStatus = vm.saveStatus(),
-                    achievements = v.achievements,
-                    unlockedAchievementsCount = v.unlockedAchievementsCount,
-                    onMuted = { vm.updateSettings(muted = it) },
-                    onMusicVolume = { vm.updateSettings(musicVolume = it) },
-                    onSfxVolume = { vm.updateSettings(sfxVolume = it) },
-                    onHaptics = { vm.updateSettings(hapticsEnabled = it) },
-                    onQuality = { vm.updateSettings(quality = it) },
-                    onJoystickSide = { vm.updateSettings(joystickSide = it) },
-                    onJoystickScale = { vm.updateSettings(joystickScale = it) },
-                    onTapToMove = { vm.updateSettings(tapToMove = it) },
-                    onCloudSync = { vm.updateSettings(cloudSyncEnabled = it) },
-                    onAnalyticsConsent = { vm.setAnalyticsConsent(it) },
-                    onDailyGoalReminders = { vm.updateSettings(dailyGoalRemindersEnabled = it) },
-                    onBalanceStrip = { vm.updateSettings(showBalanceStrip = it) },
-                    onReducedMotion = { vm.updateSettings(reducedMotion = it) },
-                    onCaptions = { vm.updateSettings(captionsEnabled = it) },
-                    onHudTextScale = { vm.updateSettings(hudTextScale = it) },
-                    onShapeCues = { vm.updateSettings(shapeCues = it) },
-                    onTimingAssist = { vm.updateSettings(timingAssist = it) },
-                    onAccessibilityPreset = { vm.applyAccessibilityPreset() },
-                    onLocale = { vm.updateSettings(locale = it) },
-                    onThemePreference = { vm.updateSettings(themePreference = it) },
-                    telemetryRates = v.telemetryRates,
-                    analyticsAlertActive = vm.hasAnalyticsDashboardAlerts(),
-                    onExportTelemetry = { vm.exportTelemetryJson() },
-                    onExportBalance = { vm.exportBalanceJson() },
-                    onExportAnalyticsDashboard = { vm.exportAnalyticsDashboardJson() },
-                    onClose = { vm.setSettingsOpen(false) },
-                )
-            }
+            SettingsPanel(
+                settings = state.settings,
+                cloudAvailable = vm.cloudAvailable(),
+                saveStatus = vm.saveStatus(),
+                achievements = v.achievements,
+                unlockedAchievementsCount = v.unlockedAchievementsCount,
+                coins = v.coins,
+                onMuted = { vm.updateSettings(muted = it) },
+                onMusicVolume = { vm.updateSettings(musicVolume = it) },
+                onSfxVolume = { vm.updateSettings(sfxVolume = it) },
+                onHaptics = { vm.updateSettings(hapticsEnabled = it) },
+                onQuality = { vm.updateSettings(quality = it) },
+                onJoystickSide = { vm.updateSettings(joystickSide = it) },
+                onJoystickScale = { vm.updateSettings(joystickScale = it) },
+                onTapToMove = { vm.updateSettings(tapToMove = it) },
+                onCloudSync = { vm.updateSettings(cloudSyncEnabled = it) },
+                onAnalyticsConsent = { vm.setAnalyticsConsent(it) },
+                onDailyGoalReminders = { vm.updateSettings(dailyGoalRemindersEnabled = it) },
+                onBalanceStrip = { vm.updateSettings(showBalanceStrip = it) },
+                onReducedMotion = { vm.updateSettings(reducedMotion = it) },
+                onCaptions = { vm.updateSettings(captionsEnabled = it) },
+                onHudTextScale = { vm.updateSettings(hudTextScale = it) },
+                onShapeCues = { vm.updateSettings(shapeCues = it) },
+                onTimingAssist = { vm.updateSettings(timingAssist = it) },
+                onAccessibilityPreset = { vm.applyAccessibilityPreset() },
+                onLocale = { vm.updateSettings(locale = it) },
+                onThemePreference = { vm.updateSettings(themePreference = it) },
+                telemetryRates = v.telemetryRates,
+                analyticsAlertActive = vm.hasAnalyticsDashboardAlerts(),
+                onExportTelemetry = { vm.exportTelemetryJson() },
+                onExportBalance = { vm.exportBalanceJson() },
+                onExportAnalyticsDashboard = { vm.exportAnalyticsDashboardJson() },
+                onClose = { vm.setSettingsOpen(false) },
+                onMenu = { harborMenuOpen = true },
+            )
         }
         if (state.bagOpen) {
-            OverlayScrim(onDismiss = { vm.setBagOpen(false) }) {
-                BagDetailPanel(
-                    v = v,
-                    onSelectBait = vm::selectBait,
-                    onSelectTechnique = vm::selectTechnique,
-                    onClose = { vm.setBagOpen(false) },
-                )
-            }
+            BagDetailPanel(
+                v = v,
+                onSelectBait = vm::selectBait,
+                onSelectTechnique = vm::selectTechnique,
+                onClose = { vm.setBagOpen(false) },
+                onMenu = { harborMenuOpen = true },
+                onOpenUpgrades = {
+                    vm.setBagOpen(false)
+                    vm.setUpgradesOpen(true)
+                },
+            )
+        }
+        if (harborMenuOpen) {
+            HarborMenuSheet(
+                stallName = UiStrings.t("title.stallName"),
+                harborName = v.harborName,
+                day = harborDayNumber(v.tick),
+                coins = v.coins,
+                reputationLabel = harborReputationStars(v.reputationScorePermille),
+                speciesDiscovered = v.speciesBook.discovered,
+                bagUsed = v.bagUsedUnits,
+                bagCap = v.bagCapacityUnits,
+                upgradesBadge = v.upgrades.count { it.purchasable && !it.owned },
+                jobsActive = v.activeContracts.size,
+                goalsBadge = v.dailyGoals.count { !it.claimed },
+                speciesTotal = v.speciesBook.total,
+                onDismiss = { harborMenuOpen = false },
+                onMap = { vm.setMapOpen(true) },
+                onBag = { vm.setBagOpen(true) },
+                onUpgrades = { vm.setUpgradesOpen(true) },
+                onJobs = { vm.setContractsOpen(true) },
+                onGoals = { vm.setQuestsOpen(true) },
+                onStaff = { vm.setStaffOpen(true) },
+                onLedger = { vm.setDashboardOpen(true) },
+                onSpeciesBook = { vm.setSpeciesBookOpen(true) },
+                onSettings = { vm.setSettingsOpen(true) },
+                onSaveExit = vm::returnToTitle,
+            )
         }
         val stationCard = v.context
         if (state.stationOpen && v.baitOffers.isNotEmpty()) {
-            OverlayScrim(onDismiss = { vm.setStationOpen(false) }) {
-                BaitKioskPanel(
-                    offers = v.baitOffers,
-                    preferredBaitId = v.preferredBaitId,
-                    coins = v.coins,
-                    onBuy = vm::buyBait,
-                    onSelect = vm::selectBait,
-                    onClose = { vm.setStationOpen(false) },
-                )
-            }
+            BaitKioskPanel(
+                offers = v.baitOffers,
+                preferredBaitId = v.preferredBaitId,
+                coins = v.coins,
+                onBuy = vm::buyBait,
+                onSelect = vm::selectBait,
+                onClose = { vm.setStationOpen(false) },
+                onMenu = { harborMenuOpen = true },
+            )
         } else if (state.stationOpen && stationCard != null) {
-            OverlayScrim(onDismiss = { vm.setStationOpen(false) }) {
-                StationDetailPanel(
-                    card = stationCard,
-                    stations = v.stations,
-                    coins = v.coins,
-                    onCycleRecipe = stationCard.stationId?.let { id -> { vm.cycleStationRecipe(id) } },
-                    onSetPaused = vm::setMachinePaused,
-                    onRepair = vm::repairMachine,
-                    onBuildPlot = stationCard.plotId?.let { { vm.buildPlot(it) } },
-                    onClose = { vm.setStationOpen(false) },
-                )
-            }
+            StationDetailPanel(
+                card = stationCard,
+                stations = v.stations,
+                coins = v.coins,
+                onCycleRecipe = stationCard.stationId?.let { id -> { vm.cycleStationRecipe(id) } },
+                onSetPaused = vm::setMachinePaused,
+                onRepair = vm::repairMachine,
+                onBuildPlot = stationCard.plotId?.let { { vm.buildPlot(it) } },
+                onClose = { vm.setStationOpen(false) },
+                onMenu = { harborMenuOpen = true },
+            )
         }
         state.offlineReport?.let { report ->
             OfflineSummaryPanel(
                 report = report,
+                coins = v.coins,
                 onContinue = vm::dismissOfflineReport,
-                modifier = Modifier.align(Alignment.Center),
+                onMenu = { harborMenuOpen = true },
             )
         }
     }

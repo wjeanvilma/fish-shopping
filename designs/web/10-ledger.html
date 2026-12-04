@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fish Shopping · Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/web.css">
+<style>
+.kpi{padding:18px}
+.kpi .l{font:500 13px/1 var(--text);color:var(--muted)}
+.kpi b{display:block;margin-top:10px;font:800 30px/1 var(--display)}
+.kpi .d{margin-top:8px;font:600 12.5px/1 var(--text)}
+.hero{padding:22px}
+.hero .big{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.hero .big b{font:800 46px/1 var(--display);letter-spacing:-.02em}
+.hero .split{margin-top:14px;display:flex;gap:28px;font:500 13px/1.3 var(--text);color:var(--muted)}
+.hero .split b{display:block;color:var(--ink);font:700 16px/1.2 var(--text)}
+.chart{display:flex;align-items:flex-end;gap:12px;height:220px;margin-top:22px}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.chart .c i{width:100%;max-width:56px;border-radius:10px 10px 5px 5px;background:#CDEBEB}
+.chart .c.now i{background:var(--teal)}
+.chart .c span{font:500 12px/1 var(--text);color:var(--muted)}
+.chart .c.now span{color:var(--ink);font-weight:700}
+.issue{display:flex;gap:14px;align-items:flex-start;padding:20px;border-radius:var(--r-lg);background:var(--coral-soft)}
+.issue .ico{width:44px;height:44px;border-radius:12px;background:#fff;color:var(--coral);display:grid;place-items:center;flex:none}
+.issue h4{font:700 16px/1.25 var(--text)}
+.issue p{margin-top:5px;font:400 13.5px/1.5 var(--text);color:var(--ink-2)}
+.share{display:flex;align-items:center;gap:10px;margin-top:8px}
+.share .bar{flex:1}
+.share span{font:600 12px/1 var(--text);color:var(--muted);width:34px;text-align:right}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h11"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8h13l-1.2 12.2a1 1 0 0 1-1 .8H7.7a1 1 0 0 1-1-.8L5.5 8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16.5v-9M8.3 11.2L12 7.5l3.7 3.7"/></symbol><symbol id="i-jobs" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 3.5h6v3H9zM8.8 12h6.4M8.8 16h4"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2c2.1.8 3.5 3 3.5 5.8"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 19v-7M11 19V6M17 19v-10M3 21h18"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5v-15z"/><path d="M5 20.5A2.5 2.5 0 0 0 7.5 23H19v-5M9 7.5h6"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5v-9z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.3-1.2 1-1.2 1.7v.6M12 17.2v.1"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-anchor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13H3a9 9 0 0 0 18 0h-2M8.5 10h7"/></symbol><symbol id="i-fish" viewBox="0 0 24 24"><path d="M3 8.5l3 3.5-3 3.5"/><path d="M6 12c2-3.4 5-5 8-5 3.4 0 6 2.4 7 5-1 2.6-3.6 5-7 5-3 0-6-1.6-8-5z"/><circle cx="16.6" cy="11.2" r=".9" fill="currentColor"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c.8 3.2 5 5 5 10a5 5 0 0 1-10 0c0-2.2 1.1-3.7 2.2-4.7.1 2 1 3.2 2.1 3.2-.3-3.1-.6-5.3.7-8.5z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19L12 3.5z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5"/><path d="M12 8C10.5 4.5 6.5 4 6.5 6.5 6.5 8 9 8 12 8zm0 0c1.5-3.5 5.5-4 5.5-1.5C17.5 8 15 8 12 8z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7V5z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8L12 3.5z"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.2a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.5"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M3.5 9.5L5.5 4h13l2 5.5"/><path d="M4.5 9.5V20h15V9.5M3.5 9.5h17"/><path d="M9.5 20v-5.5h5V20"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M9.5 8l-4 4 4 4M5.5 12H15"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 1 0 17.7 17"/><path d="M20 5v6.5h-6.5"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.6A3.8 3.8 0 0 1 17.5 18.5H7z"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M2.5 9c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5M2.5 15c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8 1.8-5z"/></symbol><symbol id="i-boat" viewBox="0 0 24 24"><path d="M3 14.5h18l-2.2 5H5.2L3 14.5z"/><path d="M12 3.5v11M12 4.5l6 8h-6"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.6-1-2.7 0-1 .8-1.6 1.8-1.6h2.2A4.2 4.2 0 0 0 21 10.8C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.3" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></symbol><symbol id="coin" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.2" fill="#E8AF4A"/><circle cx="10" cy="10" r="9.2" fill="none" stroke="#C88E2C" stroke-width="1.2"/><circle cx="10" cy="10" r="6.2" fill="#F2C66C"/><path d="M6.3 10.2c1.3-1.8 3.3-2.3 5.1-1.4l1.6-1.2v4.8l-1.6-1.2c-1.8.9-3.8.4-5.1-1z" fill="#8A5A10"/></symbol></svg>
+<div class="app">
+<aside class="side" aria-label="Main menu">
+  <div class="dh"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><rect width="48" height="48" rx="14" fill="#008F95"/><path d="M8 30 C12 24 18 22 24 22" stroke="#E8AF4A" stroke-width="0" /><g transform="translate(5,11) scale(.38)"><path d="M78 30 L99 13 Q94 30 99 47 Z" fill="#E8AF4A"/><path d="M8 30 C22 6 66 4 84 30 C66 56 22 54 8 30 Z" fill="#FFFFFF"/><circle cx="22" cy="26" r="4.5" fill="#153449"/></g><path d="M10 38 q4-3 8 0 t8 0 t8 0 t8 0" stroke="#9FE0E2" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><div><div class="n">Willio’s Fish Stall</div><div class="p">Sunrise Pier · Day 12</div></div></div>
+  <div class="stats">
+    <div><b><svg class="coin-ico" viewBox="0 0 20 20" aria-hidden="true"><use href="#coin"/></svg><span class="num">284</span></b><span>Coins</span></div>
+    <div><b style="color:var(--gold-ink)"><svg class="i xs" aria-hidden="true"><use href="#i-star"/></svg> 4.6</b><span>Reputation</span></div>
+    <div><b><svg class="i xs" aria-hidden="true"><use href="#i-fish"/></svg> 12</b><span>Species</span></div>
+  </div>
+  <nav><div class="grp">Play</div><a href="02-harbor.html"><svg class="i " aria-hidden="true"><use href="#i-anchor"/></svg> Harbor</a><a href="09-map.html"><svg class="i " aria-hidden="true"><use href="#i-map"/></svg> Harbor map</a><a href="04-bag.html"><svg class="i " aria-hidden="true"><use href="#i-bag"/></svg> Bag &amp; bait<span class="r txt">6/8</span></a><div class="grp">Business</div><a href="05-upgrades.html"><svg class="i " aria-hidden="true"><use href="#i-up"/></svg> Upgrades<span class="r badge teal">3</span></a><a href="06-jobs.html"><svg class="i " aria-hidden="true"><use href="#i-jobs"/></svg> Jobs board<span class="r txt">2 active</span></a><a href="07-goals.html"><svg class="i " aria-hidden="true"><use href="#i-target"/></svg> Goals<span class="r badge">2</span></a><a href="08-staff.html"><svg class="i " aria-hidden="true"><use href="#i-users"/></svg> Staff</a><a class="on" href="10-ledger.html"><svg class="i " aria-hidden="true"><use href="#i-chart"/></svg> Ledger</a><div class="grp">Collection</div><a href="#species-book"><svg class="i " aria-hidden="true"><use href="#i-book"/></svg> Species book<span class="r txt">12/150</span></a></nav>
+  <div class="foot"><a href="#settings"><svg class="i sm" aria-hidden="true"><use href="#i-sliders"/></svg> Settings</a><a href="01-welcome.html"><svg class="i sm" aria-hidden="true"><use href="#i-logout"/></svg> Save &amp; exit</a></div>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <button class="iconbtn" onclick="document.body.classList.toggle('nav-collapsed')" aria-label="Toggle menu"><svg class="i " aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <a class="iconbtn" href="02-harbor.html" aria-label="Back to harbor"><svg class="i " aria-hidden="true"><use href="#i-back"/></svg></a>
+    <span class="vr"></span>
+    <div class="ttl"><h1>Ledger</h1><div class="crumb"><a href="02-harbor.html">Harbor</a> / Ledger</div></div>
+    <div class="right"><div class="seg" style="width:300px"><a class="on" href="#">Today</a><a href="#">7 days</a><a href="#">All time</a></div><span class="pillw soft"><svg class="i " aria-hidden="true"><use href="#i-sun"/></svg> 9:20 · High tide</span><span class="pillw"><svg class="coin-ico" viewBox="0 0 20 20" aria-hidden="true"><use href="#coin"/></svg><span class="num">284</span> coins</span></div>
+  </header>
+  <div class="content">
+<div class="cols c4" style="gap:16px">
+  <div class="card kpi"><div class="l">Customers served</div><b class="num">38</b><div class="d" style="color:#2C7A4B">+6 vs yesterday</div></div>
+  <div class="card kpi"><div class="l">Average sale</div><b class="num">13</b><div class="d muted">coins</div></div>
+  <div class="card kpi"><div class="l">Walked out</div><b class="num">6%</b><div class="d" style="color:var(--danger)">5 customers</div></div>
+  <div class="card kpi"><div class="l">From jobs</div><b class="num">22%</b><div class="d muted">of sales</div></div>
+</div>
+<div class="cols c21 section" style="margin-top:24px">
+  <div class="card hero">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="kicker">Net profit today</span><span class="chip leaf"><svg class="i xs" aria-hidden="true"><use href="#i-trend"/></svg> 18% vs yesterday</span></div>
+    <div class="big"><b class="num">+412</b><svg class="coin-ico" viewBox="0 0 20 20" aria-hidden="true"><use href="#coin"/></svg></div>
+    <div class="split"><div>Sales<b class="num">508</b></div><div>Wages<b class="num">−72</b></div><div>Bait &amp; fees<b class="num">−24</b></div></div>
+    <div class="chart" aria-label="Sales by hour"><div class="c"><i style="height:18%"></i><span>8a</span></div><div class="c"><i style="height:34%"></i><span>9a</span></div><div class="c"><i style="height:52%"></i><span>10a</span></div><div class="c"><i style="height:40%"></i><span>11a</span></div><div class="c"><i style="height:76%"></i><span>12p</span></div><div class="c"><i style="height:92%"></i><span>1p</span></div><div class="c now"><i style="height:64%"></i><span>2p</span></div><div class="c"><i style="height:30%"></i><span>3p</span></div></div>
+  </div>
+  <div class="stack">
+    <div class="issue"><span class="ico"><svg class="i " aria-hidden="true"><use href="#i-alert"/></svg></span>
+      <div style="flex:1"><h4>Counter ran empty 4 times</h4>
+        <p>Customers walked out while you were fishing. A Cashier would keep the counter served.</p>
+        <a class="btn primary" href="08-staff.html" style="margin-top:14px;height:38px"><svg class="i sm" aria-hidden="true"><use href="#i-users"/></svg> Hire a Cashier</a></div></div>
+    <div><div class="section-head"><h2>Best sellers</h2></div>
+      <div class="list"><div class="row"><span class="thumb coral" style="width:44px;height:44px"><svg class="art" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30 C14 14 34 12 42 20 C38 32 22 38 8 30z" fill="#F7B79B"/><path d="M14 27 C22 24 30 22 38 21M16 31 C24 28 32 26 39 24" stroke="#FCE1D3" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        <div class="grow"><div class="t" style="font-size:14.5px">Fillet</div><div class="share"><span class="bar thin"><i style="width:42%"></i></span><span>42%</span></div></div></div><div class="row"><span class="thumb teal" style="width:44px;height:44px"><svg class="art" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="18" width="14" height="14" rx="4" fill="#F7B79B"/><rect x="26" y="18" width="14" height="14" rx="4" fill="#F4A684"/><rect x="17" y="10" width="14" height="12" rx="4" fill="#F9C7B0"/></svg></span>
+        <div class="grow"><div class="t" style="font-size:14.5px">Basic portion</div><div class="share"><span class="bar thin"><i style="width:31%"></i></span><span>31%</span></div></div></div><div class="row"><span class="thumb gold" style="width:44px;height:44px"><svg class="art" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 32 C14 18 34 16 42 24 C38 34 22 40 8 32z" fill="#C7713F"/><path d="M14 29 C22 26 30 24 38 24" stroke="#E8A070" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18 14 q-3-4 0-8M26 14 q-3-4 0-8" stroke="#AFC0C9" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+        <div class="grow"><div class="t" style="font-size:14.5px">Smoked fillet</div><div class="share"><span class="bar thin"><i style="width:15%"></i></span><span>15%</span></div></div></div></div></div>
+  </div>
+</div></div>
+</div>
+</div>
+</body>
+</html>

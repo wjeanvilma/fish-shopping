@@ -133,16 +133,22 @@ internal fun Modifier.a11yPane(titleKey: String): Modifier =
     semantics { paneTitle = UiStrings.t(titleKey) }
 
 @Composable
-internal fun OverlayScrim(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+internal fun OverlayScrim(
+    onDismiss: () -> Unit,
+    contentAlignment: Alignment = Alignment.Center,
+    scrimColor: Color = Color.Black.copy(alpha = 0.45f),
+    content: @Composable () -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
     Box(Modifier.fillMaxSize()) {
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.45f))
+                .background(scrimColor)
                 .clickable(interactionSource = interaction, indication = null, onClick = onDismiss),
         )
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+        // Avoid a full-size content wrapper (it can steal hits from the drawer in tests).
+        Box(Modifier.align(contentAlignment)) { content() }
     }
 }
 

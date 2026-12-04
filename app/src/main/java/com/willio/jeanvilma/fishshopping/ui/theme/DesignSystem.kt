@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
  * Mirrors shared/tokens/design-tokens.json designSystem.components.
  */
 object DesignSystem {
-    val PanelCorner = RoundedCornerShape(16.dp)
+    val PanelCorner = RoundedCornerShape(22.dp)
     val PillCorner = RoundedCornerShape(50)
     val MinTouch = 48.dp
 }
