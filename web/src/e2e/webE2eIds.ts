@@ -10,6 +10,8 @@ export const WEB_E2E_IDS = {
   TITLE_CONTINUE: "title.continue",
   TITLE_NEW_GAME: "title.newGame",
   TITLE_PLAY: "title.play",
+  TITLE_SETTINGS: "title.settings",
+  TITLE_HOW_TO_PLAY: "title.howToPlay",
   TITLE_ANALYTICS_ALLOW: "title.analytics.allow",
   TITLE_ANALYTICS_DECLINE: "title.analytics.decline",
   OFFLINE_ROOT: "offline.root",

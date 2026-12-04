@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fish Shopping · Web screens</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F8F9;color:#153449;font-family:"DM Sans",system-ui,sans-serif}
+header{max-width:1320px;margin:0 auto;padding:48px 32px 8px}
+h1{font:800 36px/1.1 "Bricolage Grotesque","DM Sans",sans-serif;margin:0}
+header p{color:#627683;max-width:780px;line-height:1.55;font-size:15.5px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:13px;font-weight:600}
+.flow span{background:#fff;border-radius:99px;padding:7px 12px;box-shadow:0 1px 2px rgba(21,52,73,.06),0 4px 12px rgba(21,52,73,.05)}
+.flow i{font-style:normal;color:#008F95;align-self:center}
+.grid{max-width:1320px;margin:0 auto;padding:24px 32px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:36px 28px}
+figure{margin:0}
+.frame{display:block;width:404px;height:252px;overflow:hidden;border-radius:14px;box-shadow:0 0 0 1px #DCE4E8,0 14px 34px rgba(14,27,36,.14);background:#F6F8F9;position:relative}
+.frame::before{content:"";position:absolute;inset:0 0 auto 0;height:0}
+iframe{width:1440px;height:900px;border:0;transform:scale(.2806);transform-origin:0 0;pointer-events:none}
+figcaption{margin-top:14px;display:grid;gap:4px;font-size:13.5px;color:#627683;line-height:1.45;max-width:404px}
+figcaption b{color:#153449;font-size:15px}
+</style></head><body>
+<header><h1>Fish Shopping · 10 web screens</h1>
+<p>The same design system as the mobile set: white-ish canvas, brand teal, gold and ink, one card style, one button set. On desktop, the Harbor game is the full-screen hub. Its hamburger opens the menu as a sidebar. Every other screen keeps the sidebar alongside the content (the hamburger collapses it) and a top bar with back, title, breadcrumb and coin balance. Click a screen to try the flow.</p>
+<div class="flow"><span>Welcome</span><i>→</i><span>Harbor</span><i>⇄</i><span>Menu</span><i>→</i><span>Bag · Upgrades · Jobs · Goals · Staff · Map · Ledger</span><i>←</i><span>Back returns to Harbor</span></div></header>
+<main class="grid"><figure><a class="frame" href="01-welcome.html"><iframe src="01-welcome.html" title="Welcome" loading="lazy" scrolling="no" tabindex="-1"></iframe></a>
+<figcaption><b>01 · Welcome</b><span>Split layout: harbor art beside your save, Continue and the keyboard basics.</span></figcaption></figure><figure><a class="frame" href="02-harbor.html"><iframe src="02-harbor.html" title="Harbor" loading="lazy" scrolling="no" tabindex="-1"></iframe></a>
+<figcaption><b>02 · Harbor</b><span>The hub. Full-screen game with menu, coins, objective, quick dock (U for upgrades) and Serve.</span></figcaption></figure><figure><a class="frame" href="03-menu.html"><iframe src="03-menu.html" title="Menu" loading="lazy" scrolling="no" tabindex="-1"></iframe></a>
+<figcaption><b>03 · Menu</b><span>The hamburger opens the sidebar over the game.</span></figcaption></figure><figure><a class="frame" href="04-bag.html"><iframe src="04-bag.html" title="Bag & bait" loading="lazy" scrolling="no" tabindex="-1"></iframe></a>
+<figcaption><b>04 · Bag & bait</b><span>Capacity and catch on the left; bait and next step on the right.</span></figcaption></figure><figure><a class="frame" href="05-upgrades.html"><iframe src="05-upgrades.html" title="Upgrades" loading="lazy" scrolling="no" tabindex="-1"></iframe></a>
+<figcaption><b>05 · Upgrades</b><span>Big recommendation, a grid of buyable upgrades, then coming up and owned.</span></figcaption></figure><figure><a class="frame" href="06-jobs.html"><iframe src="06-jobs.html" title="Jobs board" loading="lazy" scrolling="no" tabindex="-1"></iframe></a>
+<figcaption><b>06 · Jobs board</b><span>Active contracts side by side, offers in a column.</span></figcaption></figure><figure><a class="frame" href="07-goals.html"><iframe src="07-goals.html" title="Goals" loading="lazy" scrolling="no" tabindex="-1"></iframe></a>
+<figcaption><b>07 · Goals</b><span>Main quest and its rewards beside daily goals and the streak.</span></figcaption></figure><figure><a class="frame" href="08-staff.html"><iframe src="08-staff.html" title="Staff" loading="lazy" scrolling="no" tabindex="-1"></iframe></a>
+<figcaption><b>08 · Staff</b><span>Team cards and a four-role hire grid.</span></figcaption></figure><figure><a class="frame" href="09-map.html"><iframe src="09-map.html" title="Harbor map" loading="lazy" scrolling="no" tabindex="-1"></iframe></a>
+<figcaption><b>09 · Harbor map</b><span>Large map with the selected harbor and the full list beside it.</span></figcaption></figure><figure><a class="frame" href="10-ledger.html"><iframe src="10-ledger.html" title="Ledger" loading="lazy" scrolling="no" tabindex="-1"></iframe></a>
+<figcaption><b>10 · Ledger</b><span>KPIs, profit by hour, the top bottleneck and best sellers.</span></figcaption></figure></main></body></html>

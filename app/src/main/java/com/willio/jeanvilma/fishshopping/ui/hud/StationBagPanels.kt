@@ -3,6 +3,7 @@ package com.willio.jeanvilma.fishshopping.ui.hud
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,10 +28,14 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.res.painterResource
 import com.willio.jeanvilma.fishshopping.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -46,6 +51,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,6 +64,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -78,7 +86,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.willio.jeanvilma.fishshopping.core.i18n.UiStrings
+import com.willio.jeanvilma.fishshopping.core.sim.ItemCount
+import com.willio.jeanvilma.fishshopping.ui.shell.FsAppBar
+import com.willio.jeanvilma.fishshopping.ui.shell.FsButton
+import com.willio.jeanvilma.fishshopping.ui.shell.FsButtonStyle
+import com.willio.jeanvilma.fishshopping.ui.shell.FsChip
+import com.willio.jeanvilma.fishshopping.ui.shell.FsChipTone
+import com.willio.jeanvilma.fishshopping.ui.shell.FsCoinIcon
+import com.willio.jeanvilma.fishshopping.ui.shell.FsIcons
+import com.willio.jeanvilma.fishshopping.ui.shell.FsSectionHead
+import com.willio.jeanvilma.fishshopping.ui.shell.FsShell
+import com.willio.jeanvilma.fishshopping.ui.shell.FsStrokeIcon
+import com.willio.jeanvilma.fishshopping.ui.theme.LocalHarborPalette
 import com.willio.jeanvilma.fishshopping.core.store.LicensesNotice
 import com.willio.jeanvilma.fishshopping.core.store.StoreListing
 import com.willio.jeanvilma.fishshopping.core.sim.ContextCard
@@ -121,140 +142,497 @@ import com.willio.jeanvilma.fishshopping.render.HarborView
 import com.willio.jeanvilma.fishshopping.ui.ControlQa
 import kotlinx.coroutines.delay
 
+/** Phase 4 — full Bag & bait shell matching designs/mobile/png/04-bag.png. */
 @Composable
 internal fun BagDetailPanel(
     v: SimView,
     onSelectBait: (String?) -> Unit,
     onSelectTechnique: (String?) -> Unit,
     onClose: () -> Unit,
+    onMenu: () -> Unit = {},
+    onOpenUpgrades: () -> Unit = {},
 ) {
+    val p = LocalHarborPalette.current
+    val catchItems = v.bag.filter { it.itemId.startsWith("species.") }
+    val baitItems = v.bag.filter { it.itemId.startsWith("bait.") }
+    val otherItems = v.bag.filter { !it.itemId.startsWith("species.") && !it.itemId.startsWith("bait.") }
+    val freeUnits = (v.bagCapacityUnits - v.bagUsedUnits).coerceAtLeast(0)
+    val fill = if (v.bagCapacityUnits <= 0) 0f else v.bagUsedUnits.toFloat() / v.bagCapacityUnits.toFloat()
+    val fishCount = catchItems.sumOf { it.count }
+    // Presentation estimate for the PNG worth chips (cut ≈ 3× raw coaching tip).
+    val rawWorth = fishCount * 2L
+    val cutWorth = fishCount * 6L
+    val spoilTicks = v.ticksUntilBagSpoil
+    val spoilFrac = when {
+        !v.bagFishSpoilActive || spoilTicks == null -> 0.86f
+        else -> (spoilTicks / 800f).coerceIn(0.08f, 1f)
+    }
+    val crateUpgrade = v.upgrades.firstOrNull { it.id == "upgrade.bag_capacity_3" && !it.owned }
+    val preferredBait = baitItems.firstOrNull { it.itemId == v.preferredBaitId }
+        ?: baitItems.firstOrNull()
+    val autoBait = v.preferredBaitId == null
+
     Surface(
         Modifier
+            .fillMaxSize()
             .testTag(ComposeUiTags.BAG_PANEL)
-            .managementSheet(maxWidth = 400.dp, maxHeight = 360.dp)
-            .a11yPane("panels.bag")
+            .a11yPane("menu.bagBait")
             .then(rememberSheetClicks()),
-        shape = PanelShape,
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 8.dp,
+        color = p.canvas,
+        shadowElevation = 0.dp,
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    UiStrings.t("panels.bag"),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
-                Text(buildString { append((v.bagUsedUnits).toString()); append("/"); append((v.bagCapacityUnits).toString()) }, style = Tabular)
-                TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(UiStrings.t("common.close"))
-                }
-            }
-            if (v.bagFishSpoilActive) {
-                Text(UiStrings.t("bag.spoilHint"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-                // Finish 5.0 Phase 4 — spoil ETA + pressure from engine depth 1.
-                val eta = v.ticksUntilBagSpoil
-                if (eta != null) {
-                    Text(
-                        buildString {
-                            append("Spoil in ~")
-                            append((eta / 20).coerceAtLeast(0))
-                            append("s")
-                            if (v.bagSpoilPressurePermille > 1000) {
-                                append(" · pressure ")
-                                append(v.bagSpoilPressurePermille)
-                            }
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
-                    )
-                }
-            }
-            // Finish 5.0 Phase 4 — service / quest loop cues on the bag sheet.
-            if (v.serviceQueuePressurePermille >= 700) {
-                Text(
-                    buildString {
-                        append("Queue pressure ")
-                        append(v.serviceQueuePressurePermille)
-                        v.minPatienceTicksLeft?.let {
-                            append(" · patience ")
-                            append(it)
-                        }
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                )
-            }
-            v.nextQuestProgressPermille?.let { progress ->
-                if (progress >= 800) {
-                    Text(
-                        buildString { append("Quest nearly done · "); append(progress); append("/1000") },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-            if (v.preferredBaitId != null) {
-                TextButton(onClick = { onSelectBait(null) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(UiStrings.t("bait.useAuto"))
-                }
-            }
-            Text(buildString { append("Rod technique · mastery "); append((v.masteryGlobalLevel).toString()) },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            FsAppBar(
+                title = UiStrings.t("menu.bagBait"),
+                coins = v.coins,
+                onBack = onClose,
+                onMenu = onMenu,
             )
-            Spacer(Modifier.height(4.dp))
-            v.techniques.forEach { tech ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(tech.name, fontWeight = FontWeight.SemiBold)
-                        Text(tech.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
-                        if (!tech.unlocked) {
-                            Text(buildString { append("Unlocks at mastery "); append((tech.requiresMasteryLevel).toString()) },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = FsShell.ScreenPadH)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                BagCapacityCard(
+                    used = v.bagUsedUnits,
+                    capacity = v.bagCapacityUnits,
+                    free = freeUnits,
+                    fill = fill.coerceIn(0f, 1f),
+                    rawWorth = rawWorth,
+                    cutWorth = cutWorth,
+                )
+
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(p.seaSoft)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    FsStrokeIcon(FsIcons.Fish, tint = p.water, size = 20.dp)
+                    Text(
+                        buildAnnotatedNextStop(),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp, lineHeight = 18.sp),
+                        color = p.ink2,
+                    )
+                }
+
+                FsSectionHead(
+                    title = UiStrings.t("bag.catch"),
+                    meta = UiStrings.t("bag.catchMeta", mapOf("count" to fishCount.toString())),
+                )
+                Surface(
+                    Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(FsShell.CardRadius),
+                    color = p.card,
+                    shadowElevation = 4.dp,
+                ) {
+                    Column(Modifier.padding(vertical = 4.dp)) {
+                        if (catchItems.isEmpty()) {
+                            Text(
+                                UiStrings.t("common.empty"),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                                color = p.muted,
+                            )
+                        } else {
+                            catchItems.forEachIndexed { index, item ->
+                                val urgent = v.bagFishSpoilActive && spoilTicks != null &&
+                                    (spoilTicks < 400 || v.bagSpoilPressurePermille > 1100) &&
+                                    index == 0
+                                BagCatchRow(
+                                    item = item,
+                                    freshFrac = if (urgent) spoilFrac.coerceAtMost(0.4f) else spoilFrac,
+                                    urgent = urgent,
+                                    spoilTicks = spoilTicks,
+                                )
+                            }
+                        }
+                        otherItems.forEach { item ->
+                            BagSimpleRow(name = item.name, qty = item.count)
+                        }
+                    }
+                }
+
+                FsSectionHead(
+                    title = UiStrings.t("bag.bait"),
+                    meta = UiStrings.t("bag.baitMeta"),
+                )
+                Surface(
+                    Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(FsShell.CardRadius),
+                    color = p.card,
+                    shadowElevation = 4.dp,
+                ) {
+                    Column(Modifier.padding(vertical = 4.dp)) {
+                        if (preferredBait != null) {
+                            BagBaitRow(
+                                name = preferredBait.name,
+                                subtitle = UiStrings.t(
+                                    "bag.castsLeft",
+                                    mapOf("count" to preferredBait.count.toString()),
+                                ),
+                                inUse = v.preferredBaitId == preferredBait.itemId ||
+                                    (autoBait && preferredBait == baitItems.firstOrNull()),
+                                onPrefer = { onSelectBait(preferredBait.itemId) },
+                            )
+                        }
+                        baitItems.filter { it.itemId != preferredBait?.itemId }.forEach { item ->
+                            BagBaitRow(
+                                name = item.name,
+                                subtitle = UiStrings.t(
+                                    "bag.castsLeft",
+                                    mapOf("count" to item.count.toString()),
+                                ),
+                                inUse = v.preferredBaitId == item.itemId,
+                                onPrefer = { onSelectBait(item.itemId) },
+                            )
+                        }
+                        if (baitItems.isEmpty()) {
+                            Text(
+                                UiStrings.t("common.empty"),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                color = p.muted,
+                            )
+                        }
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    UiStrings.t("bag.autoBait"),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = p.ink,
+                                )
+                                Text(
+                                    UiStrings.t("bag.autoBaitHint"),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = p.muted,
+                                    modifier = Modifier.padding(top = 3.dp),
+                                )
+                            }
+                            Switch(
+                                checked = autoBait,
+                                onCheckedChange = { on ->
+                                    if (on) onSelectBait(null)
+                                    else baitItems.firstOrNull()?.let { onSelectBait(it.itemId) }
+                                },
+                                colors = SwitchDefaults.colors(
+                                    checkedTrackColor = p.action,
+                                    checkedThumbColor = Color.White,
+                                    uncheckedTrackColor = p.line2,
+                                ),
                             )
                         }
                     }
-                    when {
-                        tech.active -> Text(UiStrings.t("common.active"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                        tech.unlocked -> TextButton(
-                            onClick = { onSelectTechnique(tech.id) },
-                            modifier = Modifier.heightIn(min = 48.dp),
-                        ) { Text(UiStrings.t("common.use")) }
-                        else -> Text(UiStrings.t("common.locked"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f))
+                }
+
+                if (crateUpgrade != null) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .shadow(4.dp, RoundedCornerShape(FsShell.CardRadius))
+                            .clip(RoundedCornerShape(FsShell.CardRadius))
+                            .background(p.card)
+                            .clickable(onClick = onOpenUpgrades)
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Box(
+                            Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(p.rewardSoft),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            FsStrokeIcon(FsIcons.Box, tint = p.rewardText, size = 24.dp)
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                UiStrings.t("bag.needRoom"),
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = p.ink,
+                            )
+                            Text(
+                                UiStrings.t("bag.crateBlurb"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = p.muted,
+                                modifier = Modifier.padding(top = 3.dp),
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            FsCoinIcon(mod = Modifier.size(14.dp))
+                            Text(
+                                crateUpgrade.cost.toString(),
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = p.ink,
+                            )
+                        }
+                        FsStrokeIcon(FsIcons.Chevron, tint = p.muted, size = 18.dp)
                     }
                 }
-                Spacer(Modifier.height(6.dp))
-            }
-            Spacer(Modifier.height(8.dp))
-            if (v.bag.isEmpty()) {
-                Text(UiStrings.t("common.empty"), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
-            } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(v.bag, key = { it.itemId }) { item ->
-                        val bait = item.itemId.startsWith("bait.")
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(item.name, fontWeight = FontWeight.SemiBold)
-                                if (bait && v.preferredBaitId == item.itemId) {
-                                    Text(UiStrings.t("bait.preferredCasts"), style = MaterialTheme.typography.bodySmall)
+
+                // Keep technique selection reachable without cluttering the PNG shell.
+                if (v.techniques.isNotEmpty()) {
+                    Text(
+                        UiStrings.t("bag.rodTechnique", mapOf("level" to v.masteryGlobalLevel.toString())),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = p.muted,
+                    )
+                    v.techniques.filter { it.unlocked || it.active }.take(3).forEach { tech ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(tech.name, Modifier.weight(1f), fontWeight = FontWeight.SemiBold, color = p.ink)
+                            when {
+                                tech.active -> Text(UiStrings.t("common.active"), color = p.action, style = MaterialTheme.typography.bodySmall)
+                                tech.unlocked -> TextButton(onClick = { onSelectTechnique(tech.id) }) {
+                                    Text(UiStrings.t("common.use"))
                                 }
-                            }
-                            Text(buildString { append((item.count).toString()) }, style = Tabular)
-                            if (bait && v.preferredBaitId != item.itemId) {
-                                TextButton(
-                                    onClick = { onSelectBait(item.itemId) },
-                                    modifier = Modifier.heightIn(min = 48.dp),
-                                ) { Text(UiStrings.t("common.prefer")) }
                             }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+private fun buildAnnotatedNextStop(): String {
+    val lead = UiStrings.t("bag.nextStopLead")
+    val full = UiStrings.t("bag.nextStop")
+    return if (full.startsWith(lead)) full else "$lead ${full.removePrefix(lead).trim()}"
+}
+
+@Composable
+private fun BagCapacityCard(
+    used: Int,
+    capacity: Int,
+    free: Int,
+    fill: Float,
+    rawWorth: Long,
+    cutWorth: Long,
+) {
+    val p = LocalHarborPalette.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .shadow(6.dp, RoundedCornerShape(FsShell.CardRadius))
+            .clip(RoundedCornerShape(FsShell.CardRadius))
+            .background(p.card)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(96.dp)) {
+                val stroke = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round)
+                drawCircle(color = Color(0xFFEEF2F4), style = stroke)
+                drawArc(
+                    color = Color(0xFF008F95),
+                    startAngle = -90f,
+                    sweepAngle = 360f * fill,
+                    useCenter = false,
+                    style = stroke,
+                )
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    "$used/$capacity",
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 22.sp),
+                    color = p.ink,
+                )
+                Text(
+                    UiStrings.t("bag.units"),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.sp),
+                    color = p.muted,
+                )
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                UiStrings.t("bag.unitsFree", mapOf("count" to free.toString())),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 17.sp),
+                color = p.ink,
+            )
+            Text(
+                UiStrings.t("bag.cutTip"),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                color = p.muted,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Row(
+                Modifier.padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                FsChip(
+                    label = "${UiStrings.t("bag.rawChip")} $rawWorth",
+                    tone = FsChipTone.Mute,
+                    leading = { FsCoinIcon(mod = Modifier.size(12.dp)) },
+                )
+                FsChip(
+                    label = "${UiStrings.t("bag.cutChip")} ~$cutWorth",
+                    tone = FsChipTone.Gold,
+                    leading = { FsCoinIcon(mod = Modifier.size(12.dp)) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BagCatchRow(
+    item: ItemCount,
+    freshFrac: Float,
+    urgent: Boolean,
+    spoilTicks: Int?,
+) {
+    val p = LocalHarborPalette.current
+    val barColor = if (urgent) p.coral else p.leaf
+    val statusColor = if (urgent) p.danger else p.leafInk
+    val status = if (urgent && spoilTicks != null) {
+        val sec = (spoilTicks + SimConstants.TICKS_PER_SECOND - 1) / SimConstants.TICKS_PER_SECOND
+        val mm = sec / 60
+        val ss = sec % 60
+        UiStrings.t("bag.spoilsIn", mapOf("time" to "%d:%02d".format(mm, ss)))
+    } else {
+        UiStrings.t("bag.fresh")
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(p.seaSoft),
+            contentAlignment = Alignment.Center,
+        ) {
+            FsStrokeIcon(FsIcons.Fish, tint = p.water, size = 24.dp)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                item.name,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = p.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(
+                Modifier.padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(p.line2),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(freshFrac.coerceIn(0.05f, 1f))
+                            .background(barColor),
+                    )
+                }
+                Text(
+                    status,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
+                    color = statusColor,
+                    maxLines = 1,
+                )
+            }
+        }
+        Text(
+            UiStrings.t("bag.qty", mapOf("count" to item.count.toString())),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold, fontSize = 17.sp),
+            color = p.ink,
+        )
+    }
+}
+
+@Composable
+private fun BagSimpleRow(name: String, qty: Int) {
+    val p = LocalHarborPalette.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(name, Modifier.weight(1f), fontWeight = FontWeight.SemiBold, color = p.ink)
+        Text(UiStrings.t("bag.qty", mapOf("count" to qty.toString())), fontWeight = FontWeight.Bold, color = p.ink)
+    }
+}
+
+@Composable
+private fun BagBaitRow(
+    name: String,
+    subtitle: String,
+    inUse: Boolean,
+    onPrefer: () -> Unit,
+) {
+    val p = LocalHarborPalette.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onPrefer)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(p.coralSoft),
+            contentAlignment = Alignment.Center,
+        ) {
+            FsStrokeIcon(FsIcons.Spark, tint = p.coral, size = 22.dp)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                name,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = p.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = p.muted,
+                modifier = Modifier.padding(top = 3.dp),
+                maxLines = 2,
+            )
+        }
+        if (inUse) {
+            FsChip(
+                label = UiStrings.t("bag.inUse"),
+                tone = FsChipTone.Teal,
+                leading = { FsStrokeIcon(FsIcons.Check, tint = p.action, size = 12.dp) },
+            )
+        } else {
+            Text(UiStrings.t("common.prefer"), color = p.action, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -267,58 +645,136 @@ internal fun BaitKioskPanel(
     onBuy: (String) -> Unit,
     onSelect: (String?) -> Unit,
     onClose: () -> Unit,
+    onMenu: () -> Unit = {},
 ) {
+    val p = LocalHarborPalette.current
     Surface(
-        Modifier.managementSheet(maxWidth = 420.dp, maxHeight = 480.dp).then(rememberSheetClicks()),
-        shape = PanelShape,
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 8.dp,
+        Modifier
+            .fillMaxSize()
+            .a11yPane("panels.baitKiosk")
+            .then(rememberSheetClicks()),
+        color = p.canvas,
+        shadowElevation = 0.dp,
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(UiStrings.t("panels.baitKiosk"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                Text(UiStrings.t("hud.coinsAmount", mapOf("amount" to formatCoins(coins))), style = Tabular)
-                TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) { Text(UiStrings.t("common.close")) }
-            }
-            Text(UiStrings.t("bait.kioskHint"),
-                style = MaterialTheme.typography.bodySmall,
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            FsAppBar(
+                title = UiStrings.t("panels.baitKiosk"),
+                coins = coins,
+                onBack = onClose,
+                onMenu = onMenu,
             )
-            TextButton(
-                onClick = { onSelect(null) },
-                enabled = preferredBaitId != null,
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text(UiStrings.t("bait.auto")) }
-            Spacer(Modifier.height(8.dp))
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(offers, key = { it.id }) { offer ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(offer.name, fontWeight = FontWeight.SemiBold)
-                            Text(offer.description, style = MaterialTheme.typography.bodySmall)
-                            Text(buildString { append("Owned "); append((offer.ownedCount).toString()); append(" · pack of "); append((offer.packQuantity).toString()) },
-                                style = MaterialTheme.typography.bodySmall,
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = FsShell.ScreenPadH)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(UiStrings.t("bait.kioskHint"), style = MaterialTheme.typography.bodyMedium, color = p.muted)
+                FsButton(
+                    label = UiStrings.t("bait.auto"),
+                    onClick = { onSelect(null) },
+                    enabled = preferredBaitId != null,
+                    style = FsButtonStyle.Soft,
+                    large = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Surface(
+                    Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(FsShell.CardRadius),
+                    color = p.card,
+                    shadowElevation = 4.dp,
+                ) {
+                    Column {
+                        offers.forEachIndexed { index, offer ->
+                            BaitOfferRow(
+                                offer = offer,
+                                onBuy = { onBuy(offer.id) },
+                                onPrefer = { onSelect(offer.id) },
                             )
-                            if (offer.preferred) {
-                                Text(UiStrings.t("common.preferred"), style = MaterialTheme.typography.bodySmall)
-                            }
-                            offer.reason?.let {
-                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                            if (index != offers.lastIndex) {
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp)
+                                        .height(1.dp)
+                                        .background(p.line),
+                                )
                             }
                         }
-                        if (offer.ownedCount > 0 && !offer.preferred) {
-                            TextButton(
-                                onClick = { onSelect(offer.id) },
-                                modifier = Modifier.heightIn(min = 48.dp),
-                            ) { Text(UiStrings.t("common.prefer")) }
-                        }
-                        Button(
-                            onClick = { onBuy(offer.id) },
-                            enabled = offer.purchasable,
-                            modifier = Modifier.heightIn(min = 48.dp),
-                        ) { Text(formatCoins(offer.cost)) }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun BaitOfferRow(
+    offer: BaitOfferView,
+    onBuy: () -> Unit,
+    onPrefer: () -> Unit,
+) {
+    val p = LocalHarborPalette.current
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(p.tealSoft),
+                contentAlignment = Alignment.Center,
+            ) {
+                FsStrokeIcon(FsIcons.Fish, tint = p.action, size = 22.dp)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    offer.name,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = p.ink,
+                )
+                Text(offer.description, style = MaterialTheme.typography.bodySmall, color = p.muted)
+                Text(
+                    UiStrings.t(
+                        "bait.ownedPack",
+                        mapOf(
+                            "owned" to offer.ownedCount.toString(),
+                            "pack" to offer.packQuantity.toString(),
+                        ),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = p.ink2,
+                )
+            }
+            if (offer.preferred) {
+                FsChip(UiStrings.t("common.preferred"), tone = FsChipTone.Teal)
+            }
+        }
+        offer.reason?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = p.danger)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (offer.ownedCount > 0 && !offer.preferred) {
+                FsButton(
+                    label = UiStrings.t("common.prefer"),
+                    onClick = onPrefer,
+                    style = FsButtonStyle.Ghost,
+                )
+            }
+            FsButton(
+                label = formatCoins(offer.cost),
+                onClick = onBuy,
+                enabled = offer.purchasable,
+                style = FsButtonStyle.Primary,
+                leading = { FsCoinIcon(mod = Modifier.size(12.dp)) },
+            )
         }
     }
 }
@@ -333,79 +789,151 @@ internal fun StationDetailPanel(
     onRepair: (String) -> Unit,
     onBuildPlot: (() -> Unit)?,
     onClose: () -> Unit,
+    onMenu: () -> Unit = {},
 ) {
+    val p = LocalHarborPalette.current
     val station = card.stationId?.let { id -> stations.firstOrNull { it.stationId == id } }
     val paused = station?.status == MachineStatus.PAUSED || station?.statusText == "Paused"
     Surface(
-        Modifier.managementSheet(maxWidth = 400.dp, maxHeight = 520.dp).then(rememberSheetClicks()),
-        shape = PanelShape,
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 8.dp,
+        Modifier
+            .fillMaxSize()
+            .a11yPane("station.titleFallback")
+            .then(rememberSheetClicks()),
+        color = p.canvas,
+        shadowElevation = 0.dp,
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(card.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) { Text(UiStrings.t("common.close")) }
-            }
-            card.lines.forEach { Text(it, style = Tabular) }
-            if (station?.needsRepair == true) {
-                Text(
-                    buildString {
-                        append(
-                            if (station.status == MachineStatus.NEEDS_REPAIR) {
-                                "Broken — pay for a repair to resume."
-                            } else {
-                                "Running slow — repair clears the fault early."
-                            },
-                        )
-                        if (station.slowTicksRemaining > 0) {
-                            append(" · ${formatRushSeconds(station.slowTicksRemaining)}s left")
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            FsAppBar(
+                title = card.title.ifBlank { UiStrings.t("station.titleFallback") },
+                coins = coins,
+                onBack = onClose,
+                onMenu = onMenu,
+            )
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = FsShell.ScreenPadH)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Surface(
+                    Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(FsShell.CardRadius),
+                    color = p.card,
+                    shadowElevation = 4.dp,
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        card.lines.forEach {
+                            Text(it, style = MaterialTheme.typography.bodyMedium, color = p.ink)
                         }
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-            card.progress?.let {
-                Spacer(Modifier.height(6.dp))
-                LinearProgressIndicator(
-                    progress = { it.coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-            if (onCycleRecipe != null || card.stationId != null || onBuildPlot != null) {
-                Spacer(Modifier.height(12.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (onCycleRecipe != null && card.recipeModeLabel != null) {
-                        Button(
-                            onClick = onCycleRecipe,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        ) { Text(UiStrings.t("hud.recipeLabel", mapOf("label" to (card.recipeModeLabel ?: "")))) }
-                    }
-                    card.stationId?.let { id ->
                         if (station?.needsRepair == true) {
-                            Button(
-                                onClick = { onRepair(id) },
-                                enabled = coins >= station.repairCost,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            ) { Text(UiStrings.t("station.repairCost", mapOf("cost" to formatCoins(station.repairCost)))) }
+                            val hint = if (station.status == MachineStatus.NEEDS_REPAIR) {
+                                UiStrings.t("station.brokenHint")
+                            } else {
+                                UiStrings.t("station.slowHint")
+                            }
+                            val detail = if (station.slowTicksRemaining > 0) {
+                                "$hint · ${UiStrings.t("station.slowRemaining", mapOf("seconds" to formatRushSeconds(station.slowTicksRemaining).toString()))}"
+                            } else {
+                                hint
+                            }
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(p.coralSoft)
+                                    .padding(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                FsStrokeIcon(FsIcons.Alert, tint = p.danger, size = 18.dp)
+                                Text(detail, style = MaterialTheme.typography.bodySmall, color = p.ink)
+                            }
                         }
-                        Button(
-                            onClick = { onSetPaused(id, !paused) },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        ) { Text(if (paused) "Resume machine" else "Pause machine") }
+                        card.progress?.let { progress ->
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(10.dp)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(p.line2),
+                            ) {
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth(progress.coerceIn(0f, 1f))
+                                        .height(10.dp)
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(p.action),
+                                )
+                            }
+                        }
                     }
-                    val plotCost = card.plotCost
-                    if (onBuildPlot != null && plotCost != null) {
-                        Button(
-                            onClick = onBuildPlot,
-                            enabled = card.plotBuildable,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        ) { Text(buildString { append("Build · "); append((formatCoins(plotCost)).toString()) }) }
+                }
+
+                if (onCycleRecipe != null || card.stationId != null || onBuildPlot != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (onCycleRecipe != null && card.recipeModeLabel != null) {
+                            FsButton(
+                                label = UiStrings.t("hud.recipeLabel", mapOf("label" to (card.recipeModeLabel ?: ""))),
+                                onClick = onCycleRecipe,
+                                style = FsButtonStyle.Soft,
+                                large = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        card.stationId?.let { id ->
+                            if (station?.needsRepair == true) {
+                                FsButton(
+                                    label = UiStrings.t(
+                                        "station.repairCost",
+                                        mapOf("cost" to formatCoins(station.repairCost)),
+                                    ),
+                                    onClick = { onRepair(id) },
+                                    enabled = coins >= station.repairCost,
+                                    style = FsButtonStyle.Gold,
+                                    large = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    leading = { FsStrokeIcon(FsIcons.Refresh, tint = Color(0xFF3F2A05), size = 16.dp) },
+                                )
+                            }
+                            FsButton(
+                                label = if (paused) {
+                                    UiStrings.t("station.resumeMachine")
+                                } else {
+                                    UiStrings.t("station.pauseMachine")
+                                },
+                                onClick = { onSetPaused(id, !paused) },
+                                style = FsButtonStyle.Primary,
+                                large = true,
+                                modifier = Modifier.fillMaxWidth(),
+                                leading = {
+                                    FsStrokeIcon(
+                                        if (paused) FsIcons.Play else FsIcons.Clock,
+                                        tint = p.onAction,
+                                        size = 16.dp,
+                                    )
+                                },
+                            )
+                        }
+                        val plotCost = card.plotCost
+                        if (onBuildPlot != null && plotCost != null) {
+                            FsButton(
+                                label = UiStrings.t("station.buildCost", mapOf("cost" to formatCoins(plotCost))),
+                                onClick = onBuildPlot,
+                                enabled = card.plotBuildable,
+                                style = FsButtonStyle.Primary,
+                                large = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
                 }
             }
         }
     }
 }
+
+internal fun stationIsPaused(status: MachineStatus, statusText: String): Boolean =
+    status == MachineStatus.PAUSED || statusText == "Paused"

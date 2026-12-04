@@ -10,8 +10,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.willio.jeanvilma.fishshopping.persistence.ThemePreference
 
 /**
- * Finish 3.0 Phase 7 — brand light/dark schemes. HUD contrast stays predictable
- * and matches the web client when [themePreference] resolves the same mode.
+ * Finish 3.0 Phase 7 — brand light/dark schemes.
+ * Mobile PNG shell uses [HarborPalette.canvas] `#F6F8F9` as the app background.
  */
 val LocalHarborPalette = staticCompositionLocalOf { HarborPalette.Light }
 
@@ -21,13 +21,14 @@ private val LightGameColorScheme = lightColorScheme(
     secondary = Reward,
     onSecondary = Ink,
     tertiary = Ink,
-    background = PanelSurface,
+    background = Canvas,
     onBackground = Ink,
-    surface = PanelSurface,
+    surface = CardWhite,
     onSurface = Ink,
-    surfaceVariant = PanelMuted,
-    onSurfaceVariant = Ink,
+    surfaceVariant = Line2,
+    onSurfaceVariant = Muted,
     error = Danger,
+    outline = Line,
 )
 
 private val DarkGameColorScheme = darkColorScheme(
@@ -36,13 +37,14 @@ private val DarkGameColorScheme = darkColorScheme(
     secondary = RewardDark,
     onSecondary = InkDark,
     tertiary = InkDark,
-    background = PanelSurfaceDark,
+    background = CanvasDark,
     onBackground = InkDark,
-    surface = PanelSurfaceDark,
+    surface = CardWhiteDark,
     onSurface = InkDark,
-    surfaceVariant = PanelMutedDark,
-    onSurfaceVariant = InkDark,
+    surfaceVariant = Line2Dark,
+    onSurfaceVariant = MutedDark,
     error = DangerDark,
+    outline = LineDark,
 )
 
 fun resolveDarkTheme(

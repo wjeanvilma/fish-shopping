@@ -1,8 +1,5 @@
 package com.willio.jeanvilma.fishshopping.ui.hud
 
-import androidx.compose.material3.MaterialTheme
-
-import com.willio.jeanvilma.fishshopping.core.i18n.UiStrings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -91,10 +88,7 @@ fun Joystick(
                 }
             },
     ) {
-        val scheme = MaterialTheme.colorScheme
-        val padFill = scheme.surface.copy(alpha = 0.35f)
-        val padStroke = scheme.onSurface.copy(alpha = 0.5f)
-        val knobStroke = scheme.onSurface
+        // Phase 2 — match designs/mobile/png/02-harbor.png (frosted white pad + solid knob).
         Canvas(
             Modifier
                 .size(diameter)
@@ -107,10 +101,15 @@ fun Joystick(
                 .align(Alignment.TopStart),
         ) {
             val r = size.minDimension / 2f
-            drawCircle(padFill, radius = r)
-            drawCircle(padStroke, radius = r - 2f, style = Stroke(width = 3f))
-            drawCircle(Color.White.copy(alpha = 0.9f), radius = r * 0.38f, center = this.center + knob)
-            drawCircle(knobStroke, radius = r * 0.38f, center = this.center + knob, style = Stroke(width = 4f))
+            drawCircle(Color.White.copy(alpha = 0.42f), radius = r)
+            drawCircle(Color.White.copy(alpha = 0.85f), radius = r - 1f, style = Stroke(width = 2.5f))
+            drawCircle(Color.White, radius = r * 0.42f, center = this.center + knob)
+            drawCircle(
+                Color(0xFF153449).copy(alpha = 0.12f),
+                radius = r * 0.42f,
+                center = this.center + knob,
+                style = Stroke(width = 1.5f),
+            )
         }
     }
 }

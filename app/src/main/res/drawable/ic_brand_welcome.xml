@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Teal welcome mark matching designs/mobile/01-welcome.html -->
+    <path
+        android:fillColor="#008F95"
+        android:pathData="M14,0 h20 a14,14 0 0 1 14,14 v20 a14,14 0 0 1 -14,14 h-20 a14,14 0 0 1 -14,-14 v-20 a14,14 0 0 1 14,-14 z" />
+    <path
+        android:fillColor="#E8AF4A"
+        android:pathData="M34.5,22.4 L42.5,16 L42.5,28.8 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M8,26 C13.3,16.9 30,16.1 36.8,26 C30,35.9 13.3,35.1 8,26 Z" />
+    <path
+        android:fillColor="#153449"
+        android:pathData="M16.4,24.5 m-1.7,0 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0" />
+    <path
+        android:pathData="M10,38 q4,-3 8,0 t8,0 t8,0 t8,0"
+        android:strokeWidth="2.2"
+        android:strokeColor="#9FE0E2"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round" />
+</vector>

@@ -17,42 +17,33 @@ import { WEB_E2E_IDS } from "../e2e/webE2eIds";
 import { t } from "../i18n/strings";
 import { atmosphereFrame } from "../render/atmosphere";
 import { sceneBridge } from "../render/sceneBridge";
+import { FsCoinIcon, FsIcon, mapHudIcon } from "./shell";
 
 // --------------------------------------------------------------------------- icons
 
-const ICONS: Record<string, string> = {
-  pause: "M7 5h3v14H7zM14 5h3v14h-3z",
-  map: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14",
-  warehouse: "M3 9l9-5 9 5v11H3zM7 20v-6h10v6M7 14h10",
-  goals: "M6 21V4M6 4h11l-2 4 2 4H6",
-  jobs: "M8 4h8v3H8zM6 6h12v15H6zM9 11h6M9 15h4",
-  staff: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M19 20c0-2.5-1-4.4-3-5.4",
-  dash: "M4 20V10M10 20V4M16 20v-7M22 20H2",
-  upgrades: "M12 4l7 7h-4v9H9v-9H5z",
-  photo: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
-  decor: "M12 3v4M12 7c-3 0-5 2-5 5h10c0-3-2-5-5-5zM9 12v3l3 6 3-6v-3",
-  menu: "M4 7h16M4 12h16M4 17h16",
-  close: "M6 6l12 12M18 6L6 18",
-  sun: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1",
+/** Weather/day icons kept local; chrome icons route through Phase 0 FsIcon. */
+const WEATHER_ICONS: Record<string, string> = {
   moon: "M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z",
   cloud: "M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z",
   rain: "M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 15zM8 18l-1 3M12 18l-1 3M16 18l-1 3",
   fog: "M4 9h16M2 13h20M4 17h16",
   wind: "M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8",
-  coin: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v10M9.5 9.5c0-1 1-1.7 2.5-1.7s2.5.7 2.5 1.7-1 1.5-2.5 1.8-2.5.8-2.5 1.8 1 1.7 2.5 1.7 2.5-.7 2.5-1.7",
   rotate: "M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5",
   store: "M4 7h16v13H4zM4 7l2-3h12l2 3M9 12h6",
-  check: "M5 12l5 5L20 7",
   camera: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
   share: "M12 3v12M8 7l4-4 4 4M5 13v7h14v-7",
 };
 
-export function Icon({ name, size = 20 }: { name: keyof typeof ICONS | string; size?: number }) {
-  return (
-    <svg className="icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d={ICONS[name] ?? ICONS.goals} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+export function Icon({ name, size = 20 }: { name: string; size?: number }) {
+  if (name === "coin") return <FsCoinIcon size={size} />;
+  if (WEATHER_ICONS[name]) {
+    return (
+      <svg className="icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d={WEATHER_ICONS[name]} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  return <FsIcon name={mapHudIcon(name)} size={size} className="icon" />;
 }
 
 export function weatherIconName(weatherId: string): string {
@@ -167,39 +158,8 @@ export function HudToolbar({
   );
 }
 
-export function MenuDrawer({ items, onClose }: { items: NavItem[]; onClose: () => void }) {
-  const firstRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    firstRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onClose]);
-  return (
-    <div className="scrim menu-scrim" onClick={onClose}>
-      <div className="panel menu-drawer" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-header">
-          <h2>Harbor menu</h2>
-          <button className="button ghost icon-button" onClick={onClose} aria-label="Close menu"><Icon name="close" /></button>
-        </div>
-        <div className="menu-grid">
-          {items.map((item, i) => (
-            <button
-              key={item.id}
-              ref={i === 0 ? firstRef : undefined}
-              className="menu-tile"
-              data-testid={item.testId}
-              onClick={() => { onClose(); item.onClick(); }}
-            >
-              <span className="menu-tile-icon"><Icon name={item.icon} size={24} /></span>
-              <span className="menu-tile-label">{item.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+/** @deprecated Phase 3 — use HarborMenuDrawer. Kept export for shell wiring tests. */
+export { HarborMenuDrawer as MenuDrawer } from "./HarborMenuDrawer";
 
 export function BannerStack({ children }: { children: ReactNode }) {
   return <div className="hud-banners">{children}</div>;

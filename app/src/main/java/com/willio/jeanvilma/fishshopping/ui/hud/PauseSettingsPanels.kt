@@ -58,6 +58,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -119,621 +120,114 @@ import com.willio.jeanvilma.fishshopping.persistence.JoystickSide
 import com.willio.jeanvilma.fishshopping.persistence.QualityPreset
 import com.willio.jeanvilma.fishshopping.render.HarborView
 import com.willio.jeanvilma.fishshopping.ui.ControlQa
+import com.willio.jeanvilma.fishshopping.ui.shell.FsAppBar
+import com.willio.jeanvilma.fishshopping.ui.shell.FsButton
+import com.willio.jeanvilma.fishshopping.ui.shell.FsButtonStyle
+import com.willio.jeanvilma.fishshopping.ui.shell.FsIcons
+import com.willio.jeanvilma.fishshopping.ui.shell.FsShell
+import com.willio.jeanvilma.fishshopping.ui.shell.FsStrokeIcon
+import com.willio.jeanvilma.fishshopping.ui.theme.LocalHarborPalette
 import kotlinx.coroutines.delay
 
+/** Final remaining shell — Pause full screen. */
 @Composable
-internal fun PausePanel(onResume: () -> Unit, onSettings: () -> Unit, onTitle: () -> Unit) {
-    Surface(
-        Modifier
-            .testTag(ComposeUiTags.PAUSE_ROOT)
-            .widthIn(min = 280.dp)
-            .then(rememberSheetClicks()),
-        shape = PanelShape,
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 8.dp,
-    ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                com.willio.jeanvilma.fishshopping.core.i18n.UiStrings.t("pause.title"),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
-            Button(
-                onClick = onResume,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag(ComposeUiTags.PAUSE_RESUME),
-            ) {
-                Text(com.willio.jeanvilma.fishshopping.core.i18n.UiStrings.t("pause.resume"))
-            }
-            Button(
-                onClick = onSettings,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag(ComposeUiTags.PAUSE_SETTINGS),
-            ) {
-                Text(com.willio.jeanvilma.fishshopping.core.i18n.UiStrings.t("pause.settings"))
-            }
-            OutlinedButton(
-                onClick = onTitle,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag(ComposeUiTags.PAUSE_TITLE),
-            ) {
-                Text(com.willio.jeanvilma.fishshopping.core.i18n.UiStrings.t("pause.titleScreen"))
-            }
-        }
-    }
-}
-
-@Composable
-internal fun SettingsPanel(
-    settings: GameSettings,
-    cloudAvailable: Boolean,
-    saveStatus: com.willio.jeanvilma.fishshopping.persistence.SaveStatusView,
-    achievements: List<com.willio.jeanvilma.fishshopping.core.sim.AchievementView>,
-    unlockedAchievementsCount: Int,
-    onMuted: (Boolean) -> Unit,
-    onMusicVolume: (Float) -> Unit,
-    onSfxVolume: (Float) -> Unit,
-    onHaptics: (Boolean) -> Unit,
-    onQuality: (QualityPreset) -> Unit,
-    onJoystickSide: (JoystickSide) -> Unit,
-    onJoystickScale: (Float) -> Unit,
-    onTapToMove: (Boolean) -> Unit,
-    onCloudSync: (Boolean) -> Unit,
-    onAnalyticsConsent: (Boolean) -> Unit,
-    onDailyGoalReminders: (Boolean) -> Unit,
-    onBalanceStrip: (Boolean) -> Unit,
-    onReducedMotion: (Boolean) -> Unit,
-    onCaptions: (Boolean) -> Unit,
-    onHudTextScale: (Float) -> Unit,
-    onShapeCues: (Boolean) -> Unit,
-    onTimingAssist: (Boolean) -> Unit,
-    onAccessibilityPreset: () -> Unit,
-    onLocale: (String) -> Unit,
-    onThemePreference: (com.willio.jeanvilma.fishshopping.persistence.ThemePreference) -> Unit,
-    telemetryRates: com.willio.jeanvilma.fishshopping.core.sim.TelemetryRatesView,
-    analyticsAlertActive: Boolean,
-    onExportTelemetry: () -> String?,
-    onExportBalance: () -> String?,
-    onExportAnalyticsDashboard: () -> String,
-    onClose: () -> Unit,
+internal fun PausePanel(
+    coins: Long = 0L,
+    onResume: () -> Unit,
+    onSettings: () -> Unit,
+    onTitle: () -> Unit,
+    onMenu: () -> Unit = {},
 ) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    var exportNote by remember { mutableStateOf<String?>(null) }
-    var showLicenses by remember { mutableStateOf(false) }
-    var showAchievements by remember { mutableStateOf(false) }
-    if (showAchievements) {
-        AchievementsPanel(
-            achievements = achievements,
-            unlockedCount = unlockedAchievementsCount,
-            onClose = { showAchievements = false },
-        )
-        return
-    }
-    if (showLicenses) {
-        LicensesPanel(onClose = { showLicenses = false })
-        return
-    }
+    val p = LocalHarborPalette.current
     Surface(
         Modifier
-            .managementSheet(maxWidth = 400.dp, maxHeight = 520.dp)
-            .a11yPane("settings.title")
+            .fillMaxSize()
+            .testTag(ComposeUiTags.PAUSE_ROOT)
+            .a11yPane("pause.title")
             .then(rememberSheetClicks()),
-        shape = PanelShape,
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 8.dp,
+        color = p.canvas,
+        shadowElevation = 0.dp,
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    com.willio.jeanvilma.fishshopping.core.i18n.UiStrings.t("settings.title"),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(com.willio.jeanvilma.fishshopping.core.i18n.UiStrings.t("settings.close"))
-                }
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.semantics {
-                    contentDescription = UiStrings.t("a11y.languageGroup")
-                },
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        UiStrings.t("settings.language"),
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        UiStrings.t("settings.languageHint"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (loc in listOf("en", "es", "pt", "fr", "ht", "it", "ca", "ru")) {
-                    val labelKey = when (loc) {
-                        "es" -> "settings.languageEs"
-                        "pt" -> "settings.languagePt"
-                        "fr" -> "settings.languageFr"
-                        "ht" -> "settings.languageHt"
-                        "it" -> "settings.languageIt"
-                        "ca" -> "settings.languageCa"
-                        "ru" -> "settings.languageRu"
-                        else -> "settings.languageEn"
-                    }
-                    if (settings.locale == loc) {
-                        Button(onClick = { onLocale(loc) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(UiStrings.t(labelKey))
-                        }
-                    } else {
-                        OutlinedButton(onClick = { onLocale(loc) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(UiStrings.t(labelKey))
-                        }
-                    }
-                }
-            }
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            FsAppBar(
+                title = UiStrings.t("pause.title"),
+                coins = coins,
+                onBack = onResume,
+                onMenu = onMenu,
+            )
             Column(
-                modifier = Modifier.semantics {
-                    contentDescription = UiStrings.t("a11y.themeGroup")
-                },
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = FsShell.ScreenPadH)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(UiStrings.t("settings.theme"), fontWeight = FontWeight.SemiBold)
-                Text(
-                    UiStrings.t("settings.themeHint"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (pref in listOf(
-                        com.willio.jeanvilma.fishshopping.persistence.ThemePreference.SYSTEM,
-                        com.willio.jeanvilma.fishshopping.persistence.ThemePreference.LIGHT,
-                        com.willio.jeanvilma.fishshopping.persistence.ThemePreference.DARK,
-                    )) {
-                        val labelKey = when (pref) {
-                            com.willio.jeanvilma.fishshopping.persistence.ThemePreference.LIGHT -> "settings.themeLight"
-                            com.willio.jeanvilma.fishshopping.persistence.ThemePreference.DARK -> "settings.themeDark"
-                            else -> "settings.themeSystem"
-                        }
-                        if (settings.themePreference == pref) {
-                            Button(onClick = { onThemePreference(pref) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                                Text(UiStrings.t(labelKey))
-                            }
-                        } else {
-                            OutlinedButton(onClick = { onThemePreference(pref) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                                Text(UiStrings.t(labelKey))
-                            }
-                        }
-                    }
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        com.willio.jeanvilma.fishshopping.core.i18n.UiStrings.t("settings.mute"),
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(UiStrings.t("settings.muteHint"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-                Switch(checked = settings.muted, onCheckedChange = onMuted)
-            }
-            Text(UiStrings.t("settings.music"))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GameSettings.VOLUME_OPTIONS.forEach { step ->
-                    val label = when (step) {
-                        0f -> "Off"
-                        0.35f -> "Low"
-                        0.7f -> "Med"
-                        else -> "High"
-                    }
-                    val selected = settings.musicVolume == step
-                    if (selected) {
-                        Button(onClick = { onMusicVolume(step) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(label)
-                        }
-                    } else {
-                        OutlinedButton(onClick = { onMusicVolume(step) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(label)
-                        }
-                    }
-                }
-            }
-            Text(UiStrings.t("settings.sfx"))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GameSettings.VOLUME_OPTIONS.forEach { step ->
-                    val label = when (step) {
-                        0f -> "Off"
-                        0.35f -> "Low"
-                        0.7f -> "Med"
-                        else -> "High"
-                    }
-                    val selected = settings.sfxVolume == step
-                    if (selected) {
-                        Button(onClick = { onSfxVolume(step) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(label)
-                        }
-                    } else {
-                        OutlinedButton(onClick = { onSfxVolume(step) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(label)
-                        }
-                    }
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(UiStrings.t("settings.haptics"), fontWeight = FontWeight.SemiBold)
-                    Text(UiStrings.t("settings.hapticsHint"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-                Switch(checked = settings.hapticsEnabled, onCheckedChange = onHaptics)
-            }
-            Text(UiStrings.t("settings.quality"))
-            Text(UiStrings.t("settings.qualityHint"),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                QualityPreset.entries.forEach { preset ->
-                    val label = when (preset) {
-                        QualityPreset.LOW -> "Low"
-                        QualityPreset.MEDIUM -> "Medium"
-                        QualityPreset.HIGH -> "High"
-                    }
-                    val selected = settings.quality == preset
-                    if (selected) {
-                        Button(
-                            onClick = { onQuality(preset) },
-                            modifier = Modifier.heightIn(min = 48.dp),
-                        ) { Text(label) }
-                    } else {
-                        OutlinedButton(
-                            onClick = { onQuality(preset) },
-                            modifier = Modifier.heightIn(min = 48.dp),
-                        ) { Text(label) }
-                    }
-                }
-            }
-            Text(UiStrings.t("settings.joystickSide"))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                JoystickSide.entries.forEach { side ->
-                    val label = if (side == JoystickSide.LEFT) "Left" else "Right"
-                    val selected = settings.joystickSide == side
-                    if (selected) {
-                        Button(onClick = { onJoystickSide(side) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(label)
-                        }
-                    } else {
-                        OutlinedButton(onClick = { onJoystickSide(side) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(label)
-                        }
-                    }
-                }
-            }
-            Text(UiStrings.t("settings.joystickSize"))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GameSettings.SCALE_OPTIONS.forEach { scale ->
-                    val label = when (scale) {
-                        0.75f -> "S"
-                        1.25f -> "L"
-                        else -> "M"
-                    }
-                    val selected = settings.joystickScale == scale
-                    if (selected) {
-                        Button(onClick = { onJoystickScale(scale) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(label)
-                        }
-                    } else {
-                        OutlinedButton(onClick = { onJoystickScale(scale) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(label)
-                        }
-                    }
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(UiStrings.t("settings.tapToMove"), fontWeight = FontWeight.SemiBold)
-                    Text(UiStrings.t("settings.tapToMoveHint"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-                Switch(checked = settings.tapToMove, onCheckedChange = onTapToMove)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        if (saveStatus.cloudPendingUpload) "Cloud sync · pending" else "Cloud sync",
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        buildString {
-                            append(
-                                if (cloudAvailable) {
-                                    "Optional anonymous link. Newest checksummed save wins; local play works with this off."
-                                } else {
-                                    "Optional. Add fish.firebase.* to local.properties (see local.properties.example). Local saves still work offline."
-                                },
-                            )
-                            if (saveStatus.cloudPendingUpload) {
-                                append(" Pending upload will retry when online.")
-                            }
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-                Switch(checked = settings.cloudSyncEnabled, onCheckedChange = onCloudSync)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        if (settings.analyticsConsent && analyticsAlertActive) {
-                            "Analytics · alert"
-                        } else {
-                            "Analytics"
-                        },
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        buildString {
-                            append(
-                                "Privacy-safe events only (tutorial, first sale, harbors, offline, save recovery, frame timing, sessions). Never includes account ids, bag contents, or full saves.",
-                            )
-                            if (settings.analyticsConsent && analyticsAlertActive) {
-                                append(" Stability alert: crash-free session rate below 99%.")
-                            }
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-                Switch(checked = settings.analyticsConsent, onCheckedChange = onAnalyticsConsent)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        UiStrings.t("settings.dailyReminders"),
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        UiStrings.t("settings.dailyRemindersHint"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-                Switch(
-                    checked = settings.dailyGoalRemindersEnabled,
-                    onCheckedChange = { enabled ->
-                        if (enabled) {
-                            com.willio.jeanvilma.fishshopping.push.DailyGoalReminderNotifier.ensureChannel(context)
-                            if (android.os.Build.VERSION.SDK_INT >= 33) {
-                                val act = context as? android.app.Activity
-                                if (act != null &&
-                                    androidx.core.content.ContextCompat.checkSelfPermission(
-                                        act,
-                                        android.Manifest.permission.POST_NOTIFICATIONS,
-                                    ) != android.content.pm.PackageManager.PERMISSION_GRANTED
-                                ) {
-                                    androidx.core.app.ActivityCompat.requestPermissions(
-                                        act,
-                                        arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
-                                        1818,
-                                    )
-                                }
-                            }
-                        }
-                        onDailyGoalReminders(enabled)
-                    },
-                )
-            }
-            OutlinedButton(
-                onClick = onAccessibilityPreset,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) {
-                Text(UiStrings.t("settings.a11yPreset"))
-            }
-            Text(UiStrings.t("settings.a11yHint"),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(UiStrings.t("settings.reducedMotion"), fontWeight = FontWeight.SemiBold)
-                    Text(UiStrings.t("settings.reducedMotionHint"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-                Switch(checked = settings.reducedMotion, onCheckedChange = onReducedMotion)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(UiStrings.t("settings.captions"), fontWeight = FontWeight.SemiBold)
-                    Text(UiStrings.t("settings.captionsHint"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-                Switch(checked = settings.captionsEnabled, onCheckedChange = onCaptions)
-            }
-            Text(UiStrings.t("settings.hudTextSize"))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GameSettings.HUD_TEXT_SCALE_OPTIONS.forEach { step ->
-                    val label = when (step) {
-                        1.15f -> "Med"
-                        1.3f -> "Large"
-                        else -> "Default"
-                    }
-                    val selected = settings.hudTextScale == step
-                    if (selected) {
-                        Button(onClick = { onHudTextScale(step) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(label)
-                        }
-                    } else {
-                        OutlinedButton(onClick = { onHudTextScale(step) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(label)
-                        }
-                    }
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(UiStrings.t("settings.shapeCues"), fontWeight = FontWeight.SemiBold)
-                    Text(UiStrings.t("settings.shapeCuesHint"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-                Switch(checked = settings.shapeCues, onCheckedChange = onShapeCues)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(UiStrings.t("settings.timingMeter"), fontWeight = FontWeight.SemiBold)
-                    Text(UiStrings.t("settings.timingMeterHint"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-                Switch(checked = settings.timingAssist, onCheckedChange = onTimingAssist)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(UiStrings.t("settings.balanceStrip"), fontWeight = FontWeight.SemiBold)
-                    Text(UiStrings.t("settings.balanceStripHint"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    )
-                }
-                Switch(checked = settings.showBalanceStrip, onCheckedChange = onBalanceStrip)
-            }
-            Text(UiStrings.t("settings.saveStatus"), fontWeight = FontWeight.SemiBold)
-            Text(
-                buildString {
-                    append(if (saveStatus.persistent) "Local slots: latest + previous backup." else "Memory-only (storage unavailable).")
-                    append(" ")
-                    append(saveStatus.lastSavedLabel)
-                    append(
-                        when {
-                            !saveStatus.cloudEnabled -> " · Cloud off"
-                            !saveStatus.cloudAvailable -> " · Cloud on, keys missing"
-                            saveStatus.cloudLinked && saveStatus.cloudPendingUpload ->
-                                " · Cloud linked · pending upload"
-                            saveStatus.cloudLinked -> " · Cloud linked"
-                            else -> " · Cloud on, linking…"
-                        },
-                    )
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            )
-            Text(UiStrings.t("settings.controls"), fontWeight = FontWeight.SemiBold)
-            Text(
-                ControlQa.controlsHelpLine(),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            )
-            Text(UiStrings.t("settings.telemetry"), fontWeight = FontWeight.SemiBold)
-            Text(UiStrings.t("settings.telemetryHint"),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            )
-            Text(
-                buildString {
-                    append("Abandon ${telemetryRates.abandonPermille / 10}%")
-                    append(" · Wage ${telemetryRates.wageRatioPermille / 10}%")
-                    val top = telemetryRates.topSpecies.firstOrNull()
-                    if (top != null) append(" · Top ${top.name} ${top.sharePermille / 10}%")
-                    else append(" · No catches yet")
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = {
-                        val json = onExportTelemetry()
-                        exportNote = if (json != null) {
-                            copyTextToClipboard(context, "Fish Shopping telemetry", json)
-                            "Play stats copied"
-                        } else {
-                            "Start a harbor to export play stats"
-                        }
-                    },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text(UiStrings.t("settings.copyStats")) }
-                OutlinedButton(
-                    onClick = {
-                        val json = onExportBalance()
-                        exportNote = if (json != null) {
-                            copyTextToClipboard(context, "Fish Shopping balance", json)
-                            "Balance knobs copied"
-                        } else {
-                            "Balance export unavailable"
-                        }
-                    },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text(UiStrings.t("settings.copyBalance")) }
-            }
-            OutlinedButton(
-                onClick = {
-                    val json = onExportAnalyticsDashboard()
-                    copyTextToClipboard(context, "Fish Shopping analytics dashboard", json)
-                    exportNote = "Analytics dashboard copied"
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text(UiStrings.t("settings.copyAnalytics")) }
-            exportNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
-            Text(UiStrings.t("settings.progress"), fontWeight = FontWeight.SemiBold)
-            Button(
-                onClick = { showAchievements = true },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) {
-                Text(buildString { append("Achievements ("); append((unlockedAchievementsCount).toString()); append("/"); append((achievements.size).toString()); append(")") })
-            }
-            Text(UiStrings.t("settings.legal"), fontWeight = FontWeight.SemiBold)
-            Text(
-                StoreListing.SHORT_DESCRIPTION,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            )
-            Text(
-                com.willio.jeanvilma.fishshopping.core.store.SupportRunbook.RESTORE_HELP_LINE,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = { openHttpUrl(context, StoreListing.PRIVACY_POLICY_URL) },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                ) { Text(UiStrings.t("landing.ctaPrivacy")) }
-                OutlinedButton(
-                    onClick = {
-                        openHttpUrl(
-                            context,
-                            com.willio.jeanvilma.fishshopping.core.store.SupportRunbook.SUPPORT_RESTORE_URL,
-                        )
-                    },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                Spacer(Modifier.height(24.dp))
+                Box(
+                    Modifier
+                        .size(72.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(p.tealSoft),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(com.willio.jeanvilma.fishshopping.core.store.SupportRunbook.SETTINGS_SUPPORT_LABEL)
+                    FsStrokeIcon(FsIcons.Play, tint = p.action, size = 30.dp)
                 }
+                Text(
+                    UiStrings.t("pause.subtitle"),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = p.muted,
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                )
+                Surface(
+                    Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(FsShell.CardRadius),
+                    color = p.card,
+                    shadowElevation = 6.dp,
+                ) {
+                    Column(
+                        Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        FsButton(
+                            label = UiStrings.t("pause.resume"),
+                            onClick = onResume,
+                            style = FsButtonStyle.Primary,
+                            large = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(ComposeUiTags.PAUSE_RESUME),
+                            leading = { FsStrokeIcon(FsIcons.Play, tint = p.onAction, size = 16.dp) },
+                        )
+                        FsButton(
+                            label = UiStrings.t("pause.settings"),
+                            onClick = onSettings,
+                            style = FsButtonStyle.Soft,
+                            large = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(ComposeUiTags.PAUSE_SETTINGS),
+                            leading = { FsStrokeIcon(FsIcons.Sliders, tint = p.actionPress, size = 16.dp) },
+                        )
+                        FsButton(
+                            label = UiStrings.t("pause.titleScreen"),
+                            onClick = onTitle,
+                            style = FsButtonStyle.Ghost,
+                            large = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(ComposeUiTags.PAUSE_TITLE),
+                            leading = { FsStrokeIcon(FsIcons.Logout, tint = p.ink, size = 16.dp) },
+                        )
+                    }
+                }
+                Text(
+                    UiStrings.t("pause.hint"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = p.muted,
+                )
             }
-            OutlinedButton(
-                onClick = { showLicenses = true },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text(UiStrings.t("settings.licenses")) }
         }
     }
 }
@@ -744,16 +238,23 @@ internal fun AchievementsPanel(
     unlockedCount: Int,
     onClose: () -> Unit,
 ) {
+    val harbor = LocalHarborPalette.current
     Surface(
         Modifier
-            .managementSheet(maxWidth = 400.dp, maxHeight = 520.dp)
+            .fillMaxSize()
             .a11yPane("achievements.title")
             .then(rememberSheetClicks()),
-        shape = PanelShape,
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 8.dp,
+        color = harbor.canvas,
+        shadowElevation = 0.dp,
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(horizontal = FsShell.ScreenPadH)
+                .padding(top = 12.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     UiStrings.t("achievements.title"),
@@ -777,7 +278,7 @@ internal fun AchievementsPanel(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             )
             LazyColumn(
-                modifier = Modifier.weight(1f, fill = false).heightIn(max = 360.dp),
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(achievements, key = { it.id }) { a ->
@@ -824,16 +325,23 @@ internal fun AchievementsPanel(
 
 @Composable
 internal fun LicensesPanel(onClose: () -> Unit) {
+    val harbor = LocalHarborPalette.current
     Surface(
         Modifier
-            .managementSheet(maxWidth = 400.dp, maxHeight = 520.dp)
+            .fillMaxSize()
             .then(rememberSheetClicks())
             .a11yPane("panels.licenses"),
-        shape = PanelShape,
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 8.dp,
+        color = harbor.canvas,
+        shadowElevation = 0.dp,
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                .padding(horizontal = FsShell.ScreenPadH)
+                .padding(top = 12.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     UiStrings.t("panels.licenses"),
@@ -844,8 +352,8 @@ internal fun LicensesPanel(onClose: () -> Unit) {
             }
             LazyColumn(
                 modifier = Modifier
+                    .weight(1f)
                     .fillMaxWidth()
-                    .heightIn(max = 420.dp)
                     .semantics { contentDescription = UiStrings.t("a11y.licensesSection") },
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {

@@ -1,37 +1,80 @@
-/* Tokens mirror shared/tokens/design-tokens.json (Finish 3.0 Phase 7 light + dark). */
+/* Tokens mirror shared/tokens/design-tokens.json + designs/web shell (Phase 0). */
 :root,
 [data-theme="light"] {
   --ink: #153449;
-  --muted: #4a5d68;
+  --ink-2: #2c4a5e;
+  --muted: #627683;
   --reward-text: #8a5a10;
   --action: #008f95;
+  --action-press: #00777c;
   --reward: #e8af4a;
-  --surface: #fbf7ef;
-  --surface-muted: #efe8da;
+  --surface: #f6f8f9;
+  --surface-muted: #eef2f4;
   --on-action: #ffffff;
   --danger: #b3412e;
   --sky: #9fd3ea;
+  --bg: #f6f8f9;
+  --card: #ffffff;
+  --line: #e5ecef;
+  --line-2: #eef2f4;
+  --teal: #008f95;
+  --teal-press: #00777c;
+  --teal-soft: #e2f3f3;
+  --gold: #e8af4a;
+  --gold-soft: #fdf3df;
+  --gold-ink: #8a5a10;
+  --coral: #e0684f;
+  --coral-soft: #fcebe6;
+  --sea: #2e7fa8;
+  --sea-soft: #e3f1f8;
+  --leaf: #3e9b63;
+  --leaf-soft: #e5f4ea;
+  --r-lg: 22px;
+  --r-md: 16px;
+  --r-sm: 12px;
+  --shadow: 0 1px 2px rgba(21, 52, 73, 0.05), 0 6px 18px rgba(21, 52, 73, 0.06);
+  --shadow-lift: 0 2px 4px rgba(21, 52, 73, 0.08), 0 14px 32px rgba(21, 52, 73, 0.14);
+  --display: "Bricolage Grotesque", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --text: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius: 16px;
   --gap: 16px;
   --touch: 48px;
   --stick: 140px;
-  --scrim: rgb(0 0 0 / 0.45);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --scrim: rgb(14 27 36 / 0.42);
+  font-family: var(--text);
   color: var(--ink);
   color-scheme: light;
 }
 
 [data-theme="dark"] {
   --ink: #e8f1f6;
+  --ink-2: #c5d5e0;
   --muted: #9bb0bc;
   --reward-text: #f0c15a;
   --action: #2bb8be;
+  --action-press: #1a9aa0;
   --reward: #f0c15a;
   --surface: #1a2a35;
   --surface-muted: #243744;
   --on-action: #082226;
   --danger: #e57368;
   --sky: #0e1a22;
+  --bg: #13232e;
+  --card: #1a2a35;
+  --line: #2a3d4a;
+  --line-2: #243744;
+  --teal: #2bb8be;
+  --teal-press: #1a9aa0;
+  --teal-soft: #14383c;
+  --gold: #f0c15a;
+  --gold-soft: #3a3018;
+  --gold-ink: #f0c15a;
+  --coral: #e0684f;
+  --coral-soft: #3a221c;
+  --sea: #4a9fc8;
+  --sea-soft: #1a3040;
+  --leaf: #5bb87a;
+  --leaf-soft: #1c3326;
   --scrim: rgb(0 0 0 / 0.55);
   color: var(--ink);
   color-scheme: dark;
@@ -155,7 +198,7 @@ body { background: var(--sky); overflow: hidden; overscroll-behavior: none; -web
 .title-brand { display: block; margin: 0 auto 12px; width: 72px; height: 72px; }
 .title-wordmark {
   margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--display);
   font-size: 28px;
   font-weight: 700;
   letter-spacing: 0.01em;
